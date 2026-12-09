@@ -3,25 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dagens nyhetsspill</title>
+<title>Dagens Nyhetsspill</title>
+<meta name="description" content="Et nytt lite nettleserspill hver dag, laget fra en sak i dagens norske nyheter.">
+<meta name="claude:search" content="A newspaper-style front page collecting small daily browser games, each inspired by a Norwegian news story. The newest game leads the page with its screenshot, the story behind it and a play button; older games follow in an archive grid.">
+<meta property="og:title" content="Dagens Nyhetsspill">
+<meta property="og:description" content="Et nytt lite spill hver dag, laget fra norske nyheter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:opsz,wght@6..72,400..800&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#0f1b2d; color:#eef4fb; }
-  main { max-width:640px; margin:0 auto; padding:32px 16px; }
-  h1 { margin:0 0 4px; } p.sub { opacity:.75; margin:0 0 24px; }
-  ul { list-style:none; padding:0; margin:0; }
-  li a { display:block; padding:14px 16px; margin-bottom:10px; border-radius:12px; background:#1b2b44; color:inherit; text-decoration:none; }
-  li a:hover, li a:focus-visible { background:#24395a; }
-  .d { font-size:.8rem; opacity:.65; } .t { font-weight:700; font-size:1.1rem; } .s { font-size:.9rem; opacity:.85; }
+/* VOICE  a crisp morning newspaper that happens to sell games
+   IDEA   the front page: masthead, today's lead story, archive below
+   PICTURE the newest game's real screenshot, large, with a play badge
+   COLOUR white paper, near-black ink, Norwegian flag red as the one accent, navy band
+   TYPE   Archivo condensed for the masthead and labels, Newsreader for headlines and text */
+:root { color-scheme:light dark;
+  --paper:light-dark(#ffffff,#0f1218); --ink:light-dark(#111418,#eef1f6); --muted:light-dark(#5b6270,#9aa3b2);
+  --rule:light-dark(#111418,#eef1f6); --hair:light-dark(#dcdfe5,#2a303b); --red:light-dark(#c8102e,#ff4d63);
+  --navy:#0b2545; --card:light-dark(#f4f5f8,#171b23); }
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.55 Newsreader, Georgia, serif; overflow-x:clip; }
+a { color:inherit; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 max(4vw,16px); }
+.sans { font-family:Archivo, system-ui, sans-serif; }
+
+.strip { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 0 10px;
+  font:500 13px/1.3 Archivo, system-ui, sans-serif; color:var(--muted); }
+.mast { text-align:center; border-top:1px solid var(--hair); padding:18px 0 14px; }
+.mast h1 { margin:0; font:900 clamp(44px, 10vw, 112px)/.9 Archivo, system-ui, sans-serif; font-stretch:70%; letter-spacing:-.02em; }
+.mast h1 span { color:var(--red); }
+.mast p { margin:10px 0 0; font-style:italic; color:var(--muted); font-size:18px; }
+.rules { border-top:4px solid var(--rule); border-bottom:1px solid var(--rule); height:7px; margin-bottom:clamp(24px,4vw,44px); }
+
+.lead { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(24px,4vw,56px); align-items:center; }
+.shot { position:relative; display:block; aspect-ratio:4/3; border-radius:6px; overflow:hidden; background:#0b1430; }
+.shot img { width:100%; height:100%; object-fit:cover; object-position:center 62%; display:block; transition:transform .5s ease; }
+.shot:hover img, .shot:focus-visible img { transform:scale(1.03); }
+.badge { position:absolute; left:20px; bottom:20px; display:flex; align-items:center; gap:10px; padding:12px 20px 12px 14px; border-radius:999px;
+  background:var(--red); color:#fff; font:700 16px Archivo, system-ui, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.badge svg { width:22px; height:22px; }
+.kicker { font:700 14px/1.2 Archivo, system-ui, sans-serif; color:var(--red); margin:0 0 10px; }
+.lead h2 { margin:0; font:800 clamp(38px,5.2vw,60px)/1.02 Newsreader, Georgia, serif; letter-spacing:-.01em; text-wrap:balance; }
+.lead h2 a { text-decoration:none; }
+.dek { font-size:clamp(18px,1.6vw,21px); line-height:1.45; margin:14px 0 18px; }
+.behind { border-left:3px solid var(--red); padding:4px 0 4px 14px; margin:0 0 18px; color:var(--muted); font-size:16px; }
+.behind b { color:var(--ink); font-family:Archivo, system-ui, sans-serif; font-size:13px; display:block; }
+.behind a { color:var(--ink); }
+.meta { display:flex; flex-wrap:wrap; gap:6px 18px; font:500 14px Archivo, system-ui, sans-serif; color:var(--muted); margin-bottom:22px; }
+.meta span { white-space:nowrap; }
+.btn { display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:12px 26px; border-radius:999px; background:var(--ink); color:var(--paper);
+  font:700 17px Archivo, system-ui, sans-serif; text-decoration:none; }
+.btn:hover { background:var(--red); color:#fff; }
+a:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
+
+.sect { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-top:4px solid var(--rule); margin-top:clamp(40px,6vw,72px); padding-top:10px; }
+.sect h3 { margin:0; font:800 26px/1.2 Archivo, system-ui, sans-serif; font-stretch:80%; }
+.sect span { font:500 14px Archivo, system-ui, sans-serif; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:28px 24px; margin-top:20px; }
+.card { text-decoration:none; display:block; }
+.card .img { aspect-ratio:16/10; border-radius:6px; overflow:hidden; background:#0b1430; margin-bottom:12px; }
+.card img { width:100%; height:100%; object-fit:cover; object-position:center 62%; display:block; transition:transform .4s ease; }
+.card:hover img, .card:focus-visible img { transform:scale(1.04); }
+.card .kicker { font-size:13px; margin-bottom:4px; }
+.card h4 { margin:0 0 4px; font:700 23px/1.15 Newsreader, Georgia, serif; }
+.card:hover h4 { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; }
+.card p { margin:0; font:500 13px Archivo, system-ui, sans-serif; color:var(--muted); }
+.empty { grid-column:1/-1; padding:28px; border:1px solid var(--hair); border-radius:6px; background:var(--card); text-align:center; color:var(--muted); font-size:18px; }
+.empty b { color:var(--ink); }
+
+.how { background:var(--navy); color:#e9eef7; margin-top:clamp(48px,7vw,88px); }
+.how .wrap { padding-top:clamp(32px,5vw,56px); padding-bottom:clamp(32px,5vw,56px); }
+.how h3 { margin:0 0 22px; font:800 30px/1.1 Archivo, system-ui, sans-serif; font-stretch:80%; color:#fff; }
+.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+.steps div { border-top:2px solid rgba(255,255,255,.25); padding-top:12px; }
+.steps b { display:block; font:700 17px Archivo, system-ui, sans-serif; color:#fff; margin-bottom:4px; }
+.steps p { margin:0; color:#b9c4d8; font-size:16px; }
+footer { padding:26px 0 40px; font:500 14px/1.6 Archivo, system-ui, sans-serif; color:var(--muted); }
+footer .wrap { display:flex; justify-content:space-between; gap:12px 28px; flex-wrap:wrap; }
+
+@media (max-width:820px) { .lead { grid-template-columns:minmax(0,1fr); } .steps { grid-template-columns:minmax(0,1fr); gap:18px; } }
+@media (max-width:600px) { .strip .mid { display:none; } .badge { left:12px; bottom:12px; } }
+@media (prefers-reduced-motion:reduce) { .shot img, .card img { transition:none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>📰🎮 Dagens nyhetsspill</h1>
-  <p class="sub">Et lite spill hver dag, laget fra en norsk nyhetssak.</p>
-  <ul id="games">
-    <!-- NEW GAMES GO AT THE TOP OF THIS LIST -->
-    <li><a href="games/2026-12-09-glatt-fore/index.html"><div class="d">9. desember 2026 · Vær og trafikk</div><div class="t">❄️ Glatt føre!</div><div class="s">Kjør hjem på isete veier. Unngå grøfta og elgen.</div></a></li>
-  </ul>
-</main>
+<div class="wrap">
+  <div class="strip"><span id="today"></span><span class="mid">Nytt spill hver morgen</span><span id="issue"></span></div>
+  <header class="mast">
+    <h1>Dagens <span>Nyhetsspill</span></h1>
+    <p>Nyhetene, men som spill.</p>
+  </header>
+  <div class="rules"></div>
+
+  <main>
+    <article class="lead" id="lead"></article>
+    <div class="sect"><h3>Tidligere spill</h3><span id="count"></span></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<section class="how">
+  <div class="wrap">
+    <h3>Slik blir et spill til</h3>
+    <div class="steps">
+      <div><b>Nyhetene leses</b><p>Hver morgen velges én sak fra norske nyheter, helst om noe annet enn de siste dagene. Triste saker blir ikke spill.</p></div>
+      <div><b>Et spill bygges</b><p>Saken blir et lite spill i en ny sjanger: arkade, puslespill, quiz, rytme, strategi og mer.</p></div>
+      <div><b>Klart før lunsj</b><p>Spillet testes og publiseres her rundt kl. 10. Det virker på mobil og PC, uten innlogging og sporing.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Spillene er lekne tolkninger av nyhetene, ikke journalistikk. Kilden er lenket ved hvert spill.</span>
+    <span>Laget med <a href="https://claude.com/claude-code">Claude Code</a> · <a href="https://github.com/DrJevsky/daily-news-game">Kildekode på GitHub</a></span>
+  </div>
+</footer>
+
+<script src="games/games.js"></script>
+<script>
+{
+const games = (window.GAMES || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtLong = d => d.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtShort = d => d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const now = new Date(), todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+const href = g => 'games/' + encodeURIComponent(g.slug) + '/';
+const thumb = g => 'games/' + encodeURIComponent(g.slug) + '/thumb.jpg';
+
+document.getElementById('today').textContent = cap(fmtLong(now));
+document.getElementById('issue').textContent = 'Utgave nr. ' + games.length;
+
+const lead = games[0];
+if (lead) {
+  const isToday = lead.date === todayKey;
+  document.getElementById('lead').innerHTML = `
+    <a class="shot" href="${href(lead)}" aria-label="Spill ${esc(lead.title)}">
+      <img src="${thumb(lead)}" alt="Skjermbilde fra ${esc(lead.title)}" onerror="this.remove()">
+      <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M10 7.5v9l7-4.5z" fill="currentColor" style="color:var(--red)"/></svg>Spill nå</span>
+    </a>
+    <div>
+      <p class="kicker">${isToday ? 'I dag' : 'Siste spill'} · ${esc(lead.topic)}</p>
+      <h2><a href="${href(lead)}">${esc(lead.title)}</a></h2>
+      <p class="dek">${esc(lead.dek)}</p>
+      <p class="behind"><b>Nyheten bak spillet</b>${esc(lead.story)} ${lead.source ? `<a href="${esc(lead.source.url)}">${esc(lead.source.name)}</a>` : ''}</p>
+      <div class="meta"><span>${esc(cap(fmtShort(parse(lead.date))))}</span><span>${esc(lead.style)}</span><span>${esc(lead.controls)}</span>${lead.minutes ? `<span>Ca. ${esc(lead.minutes)} min</span>` : ''}</div>
+      <a class="btn" href="${href(lead)}">Spill dagens spill <span aria-hidden="true">→</span></a>
+    </div>`;
+}
+
+const rest = games.slice(1);
+document.getElementById('count').textContent = rest.length ? rest.length + (rest.length === 1 ? ' spill' : ' spill') + ' i arkivet' : '';
+document.getElementById('grid').innerHTML = rest.length ? rest.map(g => `
+  <a class="card" href="${href(g)}">
+    <div class="img"><img src="${thumb(g)}" alt="" loading="lazy" onerror="this.remove()"></div>
+    <p class="kicker">${esc(g.topic)}</p>
+    <h4>${esc(g.title)}</h4>
+    <p>${esc(cap(fmtShort(parse(g.date))))} · ${esc(g.style)}</p>
+  </a>`).join('') :
+  `<div class="empty"><b>Arkivet starter her.</b> Kom tilbake i morgen, så ligger dagens spill her og et nytt står på forsiden.</div>`;
+}
+</script>
 </body>
 </html>

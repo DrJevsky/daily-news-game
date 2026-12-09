@@ -2,364 +2,534 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Glatt føre! – Dagens nyhetsspill 9. desember 2026</title>
-<meta name="claude:search" content="A top-down arcade driving game set on a snowy, winding Norwegian road. Steer a small red car over slippery ice and snow patches, dodge moose crossing the road and grab sand bags for better grip. Inspired by a nationwide icy-roads warning, with Norwegian-language UI.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glatt føre! – Dagens nyhetsspill</title>
+<meta name="claude:search" content="A top-down arcade driving game at dusk on a snowy, winding Norwegian road lit by your headlights. Steer a small red car over slippery ice and snow patches, watch for moose warning signs and grab sand bags for better grip. Inspired by a nationwide icy-roads warning, with Norwegian-language UI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#0f1b2d; --snow:#eef4fb; --accent:#ff7a1a; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:#0f1b2d; color:var(--snow);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { display:flex; flex-direction:column; align-items:center; }
-  header { text-align:center; padding:10px 12px 4px; max-width:520px; }
-  header h1 { margin:0; font-size:1.5rem; letter-spacing:.02em; }
-  header p { margin:4px 0 0; font-size:.85rem; opacity:.8; line-height:1.35; }
-  #wrap { position:relative; flex:1; width:100%; max-width:480px; min-height:0; padding:8px; }
-  canvas { display:block; width:100%; height:100%; border-radius:12px; background:#dfe9f3;
-    touch-action:none; box-shadow:0 8px 30px rgba(0,0,0,.4); }
-  #overlay { position:absolute; inset:8px; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; text-align:center; background:rgba(15,27,45,.82); border-radius:12px; padding:24px; }
-  #overlay h2 { margin:0 0 8px; font-size:1.8rem; }
-  #overlay p { margin:6px 0; max-width:340px; line-height:1.4; font-size:.95rem; }
-  button { margin-top:14px; font:inherit; font-weight:700; font-size:1.1rem; padding:12px 28px; border:0;
-    border-radius:999px; background:var(--accent); color:#fff; cursor:pointer; }
-  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  :root { --night:#0a1330; --ink:#eaf1fb; --muted:#9fb0cc; --accent:#ff7a1a; --ice:#8fd6ff; --card:rgba(255,255,255,.06); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    background:
+      radial-gradient(60% 40% at 20% 0%, rgba(80,230,170,.22), transparent 70%),
+      radial-gradient(50% 35% at 85% 5%, rgba(120,140,255,.22), transparent 70%),
+      linear-gradient(#0a1330, #12204a 60%, #0a1330);
+    color:var(--ink); font-family:Rubik, system-ui, -apple-system, "Segoe UI", sans-serif;
+    display:flex; flex-direction:column; align-items:center; min-height:100dvh;
+  }
+  header { width:100%; max-width:900px; display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; gap:12px; }
+  .back { color:var(--muted); text-decoration:none; font-size:.9rem; font-weight:500; padding:8px 0; }
+  .back:hover, .back:focus-visible { color:var(--ink); }
+  .date { color:var(--muted); font-size:.85rem; }
+  h1 { margin:2px 0 0; font-size:clamp(1.8rem, 5vw, 2.6rem); font-weight:800; letter-spacing:-.01em; line-height:1.05; text-align:center;
+       background:linear-gradient(180deg,#fff 30%, var(--ice)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lede { margin:6px 16px 12px; max-width:520px; text-align:center; color:var(--muted); font-size:.98rem; line-height:1.45; }
+  .stage { position:relative; aspect-ratio:11/16; height:min(calc(100dvh - 200px), calc((100vw - 24px) * 16 / 11), 880px); min-height:360px;
+           border-radius:18px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 24px 60px rgba(0,0,0,.55); background:#0a1330; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+             padding:24px; background:linear-gradient(rgba(8,14,36,.5), rgba(8,14,36,.88)); }
+  .overlay h2 { margin:0; font-size:clamp(2rem, 7vw, 2.8rem); font-weight:800; line-height:1; }
+  .overlay .sub { margin:8px 0 18px; color:var(--muted); }
+  .legend { display:grid; gap:10px; text-align:left; max-width:300px; margin:0 auto; }
+  .legend div { display:flex; gap:12px; align-items:center; font-size:.95rem; line-height:1.3; }
+  .legend svg { flex:none; }
+  .stat { font-size:2.6rem; font-weight:800; margin:10px 0 2px; }
+  .record { color:var(--ice); font-weight:500; min-height:1.4em; }
+  button.play { margin-top:20px; font:inherit; font-weight:700; font-size:1.15rem; padding:14px 38px; min-height:48px; border:0; border-radius:999px;
+                background:linear-gradient(#ff9440, #f06a0f); color:#fff; cursor:pointer; box-shadow:0 6px 20px rgba(255,122,26,.45); }
+  button.play:hover { filter:brightness(1.08); }
+  button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .mute { position:absolute; right:10px; bottom:10px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(8,14,36,.6);
+          color:#fff; cursor:pointer; display:grid; place-items:center; }
+  .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; margin:14px 16px 4px; color:var(--muted); font-size:.85rem; }
+  kbd { display:inline-block; min-width:24px; padding:2px 7px; border-radius:6px; background:#1f2f5c; border-bottom:2px solid #0c1838; color:#fff; font:500 .8rem Rubik, sans-serif; text-align:center; }
+  .news { max-width:560px; margin:10px 16px 28px; padding:14px 18px; border-radius:14px; background:var(--card); border:1px solid rgba(255,255,255,.08);
+          font-size:.9rem; line-height:1.5; color:var(--muted); }
+  .news b { color:var(--ink); }
+  .news a { color:var(--ice); }
   .hidden { display:none !important; }
-  footer { font-size:.75rem; opacity:.6; padding:4px 12px 10px; text-align:center; }
-  footer a { color:inherit; }
-  kbd { background:#24364f; border-radius:4px; padding:1px 6px; font-size:.85em; }
 </style>
 </head>
 <body>
 <header>
-  <h1>❄️ Glatt føre!</h1>
-  <p>Varselet i dag: is og snø gjør veiene glatte i hele landet. Kom deg hjem trygt. Hold bilen på veien, styr unna elgen og samle strøsand for bedre grep.</p>
+  <a class="back" href="../../index.html">← Alle spill</a>
+  <span class="date">9. desember 2026</span>
 </header>
-<div id="wrap">
-  <canvas id="c" width="440" height="640" aria-label="Kjørespill på glatt vei"></canvas>
-  <div id="overlay">
-    <h2 id="ovTitle">Glatt føre!</h2>
-    <p id="ovText">Styr med <kbd>←</kbd> <kbd>→</kbd> (eller trykk venstre/høyre side av skjermen). Gass med <kbd>↑</kbd>, brems med <kbd>↓</kbd>.<br><br>
-      <b style="color:#7fd3ff">Blå is</b> gir nesten null grep. <b style="color:#ffd27a">Sandsekker</b> gir piggdekk-grep i noen sekunder. Du har 3 liv.</p>
-    <button id="startBtn">Kjør!</button>
+<h1>Glatt føre!</h1>
+<p class="lede">Det er varslet is og snø på veiene over hele landet. Kom deg hjem i skumringen uten å havne i grøfta.</p>
+
+<div class="stage" id="stage">
+  <canvas id="c" aria-label="Kjørespill: styr bilen på en glatt, svingete vintervei"></canvas>
+  <div class="overlay" id="startOv">
+    <h2>Glatt føre!</h2>
+    <p class="sub">Hvor langt kommer du før kvelden er over?</p>
+    <div class="legend">
+      <div><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><ellipse cx="20" cy="13" rx="19" ry="11" fill="#8fd6ff"/><rect x="9" y="9" width="10" height="2" fill="#fff"/><rect x="22" y="15" width="8" height="2" fill="#fff"/></svg><span><b>Is</b> gir nesten null grep. Bilen sklir dit den vil.</span></div>
+      <div><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><ellipse cx="20" cy="13" rx="19" ry="11" fill="#fff"/></svg><span><b>Snø</b> gjør styringen treg.</span></div>
+      <div><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><rect x="10" y="3" width="20" height="20" rx="5" fill="#c99a4b"/><rect x="10" y="9" width="20" height="3" fill="#8a6326"/></svg><span><b>Strøsand</b> gir godt grep i fem sekunder.</span></div>
+      <div><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><path d="M20 2 38 24H2Z" fill="#fff" stroke="#d0021b" stroke-width="3" stroke-linejoin="round"/><path d="M13 20h2l1-4h7l1 4h2l-1-5 3-3-1-2-3 2h-8z" fill="#111"/></svg><span>Ser du <b>elgskiltet</b>, er det elg i veien.</span></div>
+    </div>
+    <button class="play" id="startBtn">Kjør</button>
   </div>
+  <div class="overlay hidden" id="endOv">
+    <h2 id="endTitle">I grøfta!</h2>
+    <div class="stat" id="endDist">0,00 km</div>
+    <div class="record" id="endRecord"></div>
+    <p class="sub">Tips: senk farten når veien glinser.</p>
+    <button class="play" id="againBtn">Prøv igjen</button>
+  </div>
+  <button class="mute" id="muteBtn" aria-label="Slå lyd av" aria-pressed="false">
+    <svg id="muteIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="waves" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+  </button>
 </div>
-<footer>Basert på nyhetene 9. desember 2026: farevarsel om glatte veier over hele Norge. ·
-  <a href="../../index.html">Alle spill</a></footer>
+
+<div class="keys">
+  <span><kbd>←</kbd> <kbd>→</kbd> styr</span>
+  <span><kbd>↑</kbd> gass</span>
+  <span><kbd>↓</kbd> brems</span>
+  <span>Mobil: hold på venstre eller høyre side</span>
+</div>
+
+<div class="news">
+  <b>Nyheten:</b> Onsdag 9. desember 2026 ble det varslet glatte, snødekte veier over hele Norge,
+  og bilistene ble bedt om å ta det med ro. Kilde: <a href="https://www.thelocal.no/20261209/today-in-norway-a-roundup-of-the-latest-news-on-wednesday-267">The Local Norway</a>.
+</div>
 
 <script>
-(() => {
-const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
-const W = cv.width, H = cv.height;
-const overlay = document.getElementById('overlay');
-const ovTitle = document.getElementById('ovTitle');
-const ovText = document.getElementById('ovText');
-const startBtn = document.getElementById('startBtn');
-
-const ROAD_W = 210;
-const CAR_Y = H - 130;
-const keys = {};
-let touchDir = 0;
-
-// --- road shape: sum of sines, function of world distance ---
-const seed = Math.random() * 1000;
-function roadCenter(d) {
-  const amp = Math.min(110, 40 + d / 120);
-  return W / 2 + Math.sin((d + seed) / 260) * amp * 0.6 + Math.sin((d + seed) / 97) * amp * 0.35;
+{
+const W = 440, H = 640, ROAD_W = 220, CAR_Y = H - 140;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const dark = document.createElement('canvas'), dctx = dark.getContext('2d');
+const startOv = document.getElementById('startOv'), endOv = document.getElementById('endOv');
+const muteBtn = document.getElementById('muteBtn');
+let dpr = 1, seed = Math.random() * 1000;
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = dark.width = W * dpr; cv.height = dark.height = H * dpr;
 }
+resize(); addEventListener('resize', resize);
 
-let state, best = +localStorage.getItem('glattBest') || 0;
+// ---------- helpers ----------
+const rnd = (k, salt) => { const x = Math.sin(k * 127.1 + salt * 311.7 + seed) * 43758.5453; return x - Math.floor(x); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const km = d => (d / 1000).toFixed(2).replace('.', ',') + ' km';
+function roadCenter(d) {
+  const amp = Math.min(115, 35 + d / 110);
+  return W / 2 + Math.sin((d + seed) / 260) * amp * 0.6 + Math.sin((d + seed * 2) / 97) * amp * 0.35;
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+
+// snow ground texture
+const snowTex = document.createElement('canvas'); snowTex.width = snowTex.height = 256;
+{ const t = snowTex.getContext('2d'); t.fillStyle = '#d9e4f2'; t.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) { t.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.7)' : 'rgba(150,170,205,.25)';
+    t.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
+const snowPat = ctx.createPattern(snowTex, 'repeat');
+
+// ---------- sound ----------
+let ac = null, muted = false;
+function beep(freq, dur, type, vol, slide) {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, ac.currentTime + dur);
+    g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch (e) {}
+}
+muteBtn.addEventListener('click', () => {
+  muted = !muted; muteBtn.setAttribute('aria-pressed', muted);
+  muteBtn.setAttribute('aria-label', muted ? 'Slå lyd på' : 'Slå lyd av');
+  document.getElementById('waves').setAttribute('d', muted ? 'M16 9l6 6M22 9l-6 6' : 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12');
+});
+
+// ---------- state ----------
+let s, best = 0;
+try { best = +localStorage.getItem('glattBest') || 0; } catch (e) {}
+const keys = {}; let touchDir = 0, touching = false;
 
 function reset() {
-  state = {
-    dist: 0, speed: 3, x: W / 2, vx: 0, heading: 0,
-    lives: 3, invuln: 0, sand: 0, running: true,
-    patches: [], items: [], moose: [], snow: [],
-    nextPatch: 300, nextItem: 500, nextMoose: 1400, shake: 0, msg: '', msgT: 0
-  };
-  for (let i = 0; i < 70; i++) state.snow.push({ x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2 });
+  seed = Math.random() * 1000;
+  s = { dist: 0, speed: 3, x: roadCenter(0), vx: 0, heading: 0, spin: 0,
+        lives: 3, invuln: 0, sand: 0, crashT: 0, running: false, over: false, reason: '',
+        patches: [], items: [], moose: [], skids: [], spray: [], flakes: [],
+        nextPatch: 260, nextItem: 600, nextMoose: 1500, shake: 0, msg: '', msgT: 0, t: 0, grip: 1, surf: 'asphalt' };
+  for (let i = 0; i < 90; i++) s.flakes.push({ x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.8, z: .4 + Math.random() });
 }
 
-// --- spawning in world coords (distance d ahead) ---
+const sy = d => CAR_Y - (d - s.dist);
+
 function spawn() {
-  const s = state, ahead = s.dist + H + 50;
+  const ahead = s.dist + H + 80;
   if (ahead > s.nextPatch) {
-    const icy = Math.random() < Math.min(0.75, 0.35 + s.dist / 20000);
-    s.patches.push({ d: ahead, len: 120 + Math.random() * 220, off: (Math.random() - 0.5) * 80,
-      w: 100 + Math.random() * 120, type: icy ? 'ice' : 'snow' });
-    s.nextPatch = ahead + 180 + Math.random() * 260;
+    const icy = Math.random() < Math.min(.72, .35 + s.dist / 18000);
+    s.patches.push({ d: ahead, len: 120 + Math.random() * 220, off: (Math.random() - .5) * 90, w: 110 + Math.random() * 110, type: icy ? 'ice' : 'snow' });
+    s.nextPatch = ahead + 170 + Math.random() * 260;
   }
   if (ahead > s.nextItem) {
-    s.items.push({ d: ahead, off: (Math.random() - 0.5) * (ROAD_W - 50), taken: false });
+    s.items.push({ d: ahead, off: (Math.random() - .5) * (ROAD_W - 60), taken: false });
     s.nextItem = ahead + 700 + Math.random() * 900;
   }
-  if (ahead > s.nextMoose) {
-    s.moose.push({ d: ahead, off: Math.random() < 0.5 ? -ROAD_W : ROAD_W, dir: 0, hit: false });
-    s.moose[s.moose.length - 1].dir = s.moose[s.moose.length - 1].off < 0 ? 1 : -1;
-    s.nextMoose = ahead + Math.max(700, 1800 - s.dist / 15) + Math.random() * 900;
+  if (ahead + 450 > s.nextMoose) {
+    const from = Math.random() < .5 ? -1 : 1;
+    s.moose.push({ d: s.nextMoose, off: from * (ROAD_W / 2 + 40), dir: -from, hit: false, legT: 0 });
+    s.nextMoose += Math.max(700, 1800 - s.dist / 15) + Math.random() * 900;
   }
-  const cut = s.dist - 200;
+  const cut = s.dist - 260;
   s.patches = s.patches.filter(p => p.d + p.len > cut);
   s.items = s.items.filter(p => p.d > cut && !p.taken);
   s.moose = s.moose.filter(p => p.d > cut);
+  s.skids = s.skids.filter(k => k.d2 > cut);
+  if (s.skids.length > 500) s.skids.splice(0, s.skids.length - 500);
 }
 
-// screen y for world distance d
-const sy = d => CAR_Y - (d - state.dist);
-
 function surfaceAt(x, d) {
-  for (const p of state.patches) {
-    if (d >= p.d && d <= p.d + p.len) {
-      const cx = roadCenter(d) + p.off;
-      if (Math.abs(x - cx) < p.w / 2) return p.type;
-    }
+  for (const p of s.patches) if (d >= p.d && d <= p.d + p.len) {
+    const t = (d - p.d) / p.len, half = p.w / 2 * Math.sqrt(Math.sin(t * Math.PI));
+    if (Math.abs(x - (roadCenter(d) + p.off)) < half) return p.type;
   }
   return 'asphalt';
 }
 
+// ---------- update ----------
 function update(dt) {
-  const s = state;
+  s.t += dt;
+  for (const f of s.flakes) {
+    f.y += (f.z * 1.2 + (s.running ? s.speed * .55 * f.z : .4)) * dt; f.x += Math.sin((f.y + f.r * 50) / 45) * .35 * dt;
+    if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+  }
+  for (const p of s.spray) { p.x += p.vx * dt; p.y += (p.vy + s.speed) * dt; p.life -= dt / 40; }
+  s.spray = s.spray.filter(p => p.life > 0);
+  if (s.msgT > 0) s.msgT -= dt / 60;
+  if (s.shake > 0) s.shake = Math.max(0, s.shake - dt * .8);
   if (!s.running) return;
-  const steer = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0) + touchDir;
-  const gas = keys.ArrowUp || keys.w, brake = keys.ArrowDown || keys.s;
 
+  const prevX = s.x, prevD = s.dist;
+  if (s.crashT > 0) {
+    s.crashT -= dt / 60; s.spin += .25 * dt; s.speed *= Math.pow(.93, dt); s.x += s.vx * dt; s.vx *= Math.pow(.9, dt);
+    s.dist += s.speed * dt;
+    if (s.crashT <= 0) {
+      if (s.lives <= 0) return gameOver();
+      s.x = roadCenter(s.dist); s.vx = 0; s.heading = 0; s.spin = 0; s.speed = 3; s.invuln = 2;
+    }
+    return;
+  }
+
+  const steer = clamp((keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0) + touchDir, -1, 1);
+  const gas = keys.ArrowUp || keys.w || touching, brake = keys.ArrowDown || keys.s;
   const maxSpeed = 7 + Math.min(5, s.dist / 4000);
-  if (gas) s.speed += 0.08 * dt; else s.speed += 0.02 * dt;
-  if (brake) s.speed -= 0.15 * dt;
-  s.speed = Math.max(2, Math.min(maxSpeed, s.speed));
+  s.speed += (gas ? .08 : .02) * dt; if (brake) s.speed -= .16 * dt;
+  s.speed = clamp(s.speed, 2, maxSpeed);
 
-  const surf = surfaceAt(s.x, s.dist);
-  let grip = surf === 'ice' ? 0.07 : surf === 'snow' ? 0.35 : 1;
-  if (s.sand > 0) { grip = Math.max(grip, 0.85); s.sand -= dt / 60; }
+  s.surf = surfaceAt(s.x, s.dist);
+  let grip = s.surf === 'ice' ? .07 : s.surf === 'snow' ? .35 : 1;
+  if (s.sand > 0) { grip = Math.max(grip, .85); s.sand -= dt / 60; }
+  s.grip += (grip - s.grip) * .2;
 
-  // heading responds to steering, scaled by grip; velocity follows heading by grip
-  s.heading += steer * 0.045 * dt * (0.4 + grip * 0.6);
-  s.heading *= Math.pow(1 - 0.08 * grip, dt);
-  s.heading = Math.max(-0.9, Math.min(0.9, s.heading));
+  s.heading += steer * .045 * dt * (.4 + grip * .6);
+  s.heading *= Math.pow(1 - .08 * grip, dt);
+  s.heading = clamp(s.heading, -.9, .9);
   const targetVx = Math.sin(s.heading) * s.speed;
-  s.vx += (targetVx - s.vx) * Math.min(1, 0.25 * grip * dt);
+  const slip = Math.abs(targetVx - s.vx);
+  s.vx += (targetVx - s.vx) * Math.min(1, .25 * grip * dt);
   s.x += s.vx * dt;
-
   s.dist += s.speed * dt;
 
-  // off road?
-  const c = roadCenter(s.dist);
-  if (Math.abs(s.x - c) > ROAD_W / 2 - 8 && s.invuln <= 0) crash('I grøfta!');
+  // skid marks and snow spray from the rear wheels
+  if (slip > .9 || (s.surf === 'ice' && steer !== 0)) {
+    for (const side of [-1, 1]) s.skids.push({ d1: prevD - 20, x1: prevX + side * 12, d2: s.dist - 20, x2: s.x + side * 12, a: clamp(slip / 4, .15, .5) });
+  }
+  if (s.surf === 'snow' && Math.random() < .7) for (const side of [-1, 1])
+    s.spray.push({ x: s.x + side * 13, y: CAR_Y + 26, vx: side * Math.random() * 1.2 - s.vx * .3, vy: Math.random() * 1.5, life: 1, r: 1.5 + Math.random() * 2.5 });
 
-  // items
+  if (Math.abs(s.x - roadCenter(s.dist)) > ROAD_W / 2 - 10 && s.invuln <= 0) crash('I grøfta!');
+
   for (const it of s.items) {
-    const ix = roadCenter(it.d) + it.off, iy = sy(it.d);
-    if (!it.taken && Math.abs(ix - s.x) < 26 && Math.abs(iy - CAR_Y) < 30) {
-      it.taken = true; s.sand = 5; flash('Strøsand! Godt grep');
+    if (!it.taken && Math.abs(roadCenter(it.d) + it.off - s.x) < 28 && Math.abs(sy(it.d) - CAR_Y) < 32) {
+      it.taken = true; s.sand = 5; flash('Strøsand!');
+      beep(660, .12, 'triangle', .12); setTimeout(() => beep(990, .18, 'triangle', .12), 90);
     }
   }
-  // moose
   for (const m of s.moose) {
-    if (sy(m.d) > -60) m.off += m.dir * 1.3 * dt;
-    const mx = roadCenter(m.d) + m.off, my = sy(m.d);
-    if (!m.hit && s.invuln <= 0 && Math.abs(mx - s.x) < 34 && Math.abs(my - CAR_Y) < 38) {
-      m.hit = true; crash('Elg i veien!');
-    }
+    if (sy(m.d) > -40) { m.off += m.dir * 1.25 * dt; m.legT += dt; }
+    if (!m.hit && s.invuln <= 0 && Math.abs(roadCenter(m.d) + m.off - s.x) < 36 && Math.abs(sy(m.d) - CAR_Y) < 40) { m.hit = true; crash('Elg i veien!'); }
   }
   if (s.invuln > 0) s.invuln -= dt / 60;
-  if (s.shake > 0) s.shake -= dt;
-  if (s.msgT > 0) s.msgT -= dt / 60;
-  for (const f of s.snow) { f.y += (f.s + s.speed * 0.6) * dt; f.x += Math.sin(f.y / 40) * 0.3; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } }
   spawn();
 }
 
-function flash(t) { state.msg = t; state.msgT = 1.4; }
-
+function flash(t) { s.msg = t; s.msgT = 1.3; }
 function crash(reason) {
-  const s = state;
-  s.lives--; s.shake = 18; s.invuln = 2; s.speed = 2.5;
-  s.x = roadCenter(s.dist); s.vx = 0; s.heading = 0;
-  flash(reason);
-  if (s.lives <= 0) gameOver(reason);
+  s.lives--; s.shake = 14; s.crashT = .9; s.reason = reason; if (!s.vx) s.vx = (Math.random() - .5) * 3;
+  flash(reason); beep(110, .45, 'sawtooth', .18, 40);
 }
-
-function gameOver(reason) {
-  state.running = false;
-  const km = (state.dist / 1000).toFixed(2);
-  const isBest = state.dist > best;
-  if (isBest) { best = state.dist; localStorage.setItem('glattBest', best); }
-  ovTitle.textContent = reason;
-  ovText.innerHTML = `Du kom <b>${km} km</b> før kvelden var over.<br>` +
-    (isBest ? '🏆 Ny rekord!' : `Rekord: ${(best / 1000).toFixed(2)} km`) +
-    '<br><br><i>Tips: senk farten når veien glinser.</i>';
-  startBtn.textContent = 'Prøv igjen';
-  overlay.classList.remove('hidden');
-  startBtn.focus();
+function gameOver() {
+  s.running = false; s.over = true;
+  const isBest = s.dist > best;
+  if (isBest) { best = s.dist; try { localStorage.setItem('glattBest', best); } catch (e) {} }
+  document.getElementById('endTitle').textContent = s.reason;
+  document.getElementById('endDist').textContent = km(s.dist);
+  document.getElementById('endRecord').textContent = isBest ? 'Ny rekord!' : 'Rekord: ' + km(best);
+  endOv.classList.remove('hidden');
+  document.getElementById('againBtn').focus();
 }
 
 // ---------- drawing ----------
+function edgePath(side, extra) {
+  ctx.beginPath(); for (let y = -20; y <= H + 20; y += 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) + side * (ROAD_W / 2 + extra), y);
+}
 function draw() {
-  const s = state;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.save();
-  if (s.shake > 0) ctx.translate((Math.random() - 0.5) * s.shake, (Math.random() - 0.5) * s.shake);
-  // snowy ground
-  ctx.fillStyle = '#e8f0f8'; ctx.fillRect(-20, -20, W + 40, H + 40);
+  if (s.shake > 0) ctx.translate((Math.random() - .5) * s.shake, (Math.random() - .5) * s.shake);
 
-  // trees along the road
-  for (let y = -40; y < H + 40; y += 8) {
-    const d = s.dist + (CAR_Y - y);
-    if (Math.floor(d / 90) !== Math.floor((d - 8) / 90)) {
-      const c = roadCenter(d), side = (Math.floor(d / 90) % 2) ? 1 : -1;
-      drawTree(c + side * (ROAD_W / 2 + 30 + ((d * 7) % 40)), y);
-      drawTree(c - side * (ROAD_W / 2 + 60 + ((d * 13) % 60)), y + 20);
-    }
-  }
+  ctx.save(); ctx.translate(0, s.dist % 256); ctx.fillStyle = snowPat; ctx.fillRect(-20, -276, W + 40, H + 552); ctx.restore();
 
-  // road
-  ctx.fillStyle = '#5b6573';
+  // road surface
   ctx.beginPath();
-  for (let y = -10; y <= H + 10; y += 10) { const c = roadCenter(s.dist + CAR_Y - y); ctx.lineTo(c - ROAD_W / 2, y); }
-  for (let y = H + 10; y >= -10; y -= 10) { const c = roadCenter(s.dist + CAR_Y - y); ctx.lineTo(c + ROAD_W / 2, y); }
-  ctx.fill();
-  // snow banks
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+  for (let y = -20; y <= H + 20; y += 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) - ROAD_W / 2, y);
+  for (let y = H + 20; y >= -20; y -= 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) + ROAD_W / 2, y);
+  ctx.fillStyle = '#414a58'; ctx.fill();
+  ctx.lineCap = 'round';
+  for (const off of [-78, -42, 42, 78]) { ctx.strokeStyle = 'rgba(25,30,40,.32)'; ctx.lineWidth = 9; ctx.beginPath();
+    for (let y = -20; y <= H + 20; y += 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) + off, y); ctx.stroke(); }
+  ctx.strokeStyle = '#e8c547'; ctx.lineWidth = 3.5; ctx.lineCap = 'butt';
+  for (let y = -20; y <= H + 20; y += 5) { const d = s.dist + CAR_Y - y;
+    if (Math.floor(d / 32) % 2 === 0) { ctx.beginPath(); ctx.moveTo(roadCenter(d), y); ctx.lineTo(roadCenter(d - 5), y + 5); ctx.stroke(); } }
   for (const side of [-1, 1]) {
-    ctx.beginPath();
-    for (let y = -10; y <= H + 10; y += 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) + side * (ROAD_W / 2 + 3), y);
-    ctx.stroke();
+    ctx.strokeStyle = '#f4f8fd'; ctx.lineWidth = 26; edgePath(side, 10); ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,172,205,.75)'; ctx.lineWidth = 4; edgePath(side, 0); ctx.stroke();
   }
-  // centre dashes
-  ctx.strokeStyle = '#f4d35e'; ctx.lineWidth = 4;
-  for (let y = -10; y <= H + 10; y += 4) {
-    const d = s.dist + CAR_Y - y;
-    if (Math.floor(d / 30) % 2 === 0) {
-      const c1 = roadCenter(d), c2 = roadCenter(d - 4);
-      ctx.beginPath(); ctx.moveTo(c1, y); ctx.lineTo(c2, y + 4); ctx.stroke();
+
+  ctx.lineCap = 'round'; ctx.lineWidth = 4;
+  for (const k of s.skids) { ctx.strokeStyle = `rgba(20,24,32,${k.a})`; ctx.beginPath(); ctx.moveTo(k.x1, sy(k.d1)); ctx.lineTo(k.x2, sy(k.d2)); ctx.stroke(); }
+
+  for (const p of s.patches) drawPatch(p);
+
+  // roadside: snow poles and spruce trees
+  const k0 = Math.floor((s.dist - 80) / 70), k1 = Math.floor((s.dist + H + 60) / 70);
+  for (let k = k1; k >= k0; k--) {
+    const d = k * 70, y = sy(d), c = roadCenter(d);
+    for (const side of [-1, 1]) drawPole(c + side * (ROAD_W / 2 + 16), y);
+    for (const side of [-1, 1]) {
+      if (rnd(k, side) < .55) drawTree(c + side * (ROAD_W / 2 + 46 + rnd(k, side + 3) * 70), y + rnd(k, 9) * 30, .8 + rnd(k, side + 5) * .5);
+      if (rnd(k, side + 7) < .5) drawTree(c + side * (ROAD_W / 2 + 120 + rnd(k, side + 11) * 90), y + 20, .9 + rnd(k, side + 13) * .6);
     }
   }
 
-  // patches
-  for (const p of s.patches) {
-    const y1 = sy(p.d + p.len), y2 = sy(p.d);
-    if (y2 < -20 || y1 > H + 20) continue;
-    ctx.fillStyle = p.type === 'ice' ? 'rgba(140,215,255,.75)' : 'rgba(255,255,255,.85)';
-    ctx.beginPath();
-    for (let y = y1; y <= y2; y += 8) { const d = s.dist + CAR_Y - y; const t = (y - y1) / (y2 - y1);
-      const w = p.w / 2 * Math.sin(t * Math.PI) ** 0.5; ctx.lineTo(roadCenter(d) + p.off - w, y); }
-    for (let y = y2; y >= y1; y -= 8) { const d = s.dist + CAR_Y - y; const t = (y - y1) / (y2 - y1);
-      const w = p.w / 2 * Math.sin(t * Math.PI) ** 0.5; ctx.lineTo(roadCenter(d) + p.off + w, y); }
-    ctx.fill();
-    if (p.type === 'ice') { // glints
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      for (let k = 0; k < 4; k++) { const d = p.d + p.len * (k + .5) / 4; ctx.fillRect(roadCenter(d) + p.off + ((k * 37) % 50) - 25, sy(d), 10, 2); }
-    }
-  }
+  for (const it of s.items) drawSand(roadCenter(it.d) + it.off, sy(it.d));
+  for (const p of s.spray) { ctx.fillStyle = `rgba(255,255,255,${p.life * .9})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  for (const m of s.moose) { const y = sy(m.d); if (y > -80 && y < H + 80) drawMoose(roadCenter(m.d) + m.off, y, m.dir, m.legT); }
 
-  // sand bags
-  for (const it of s.items) {
-    const x = roadCenter(it.d) + it.off, y = sy(it.d);
-    if (y < -30 || y > H + 30) continue;
-    ctx.fillStyle = '#c99a4b'; roundRect(x - 14, y - 12, 28, 24, 6); ctx.fill();
-    ctx.fillStyle = '#7a5520'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('SAND', x, y + 4);
-  }
+  const blink = s.invuln > 0 && Math.floor(s.t / 7) % 2;
+  if (!blink) drawCar(s.x, CAR_Y, s.heading + s.spin);
 
-  // moose
-  for (const m of s.moose) {
-    const x = roadCenter(m.d) + m.off, y = sy(m.d);
-    if (y < -60 || y > H + 60) continue;
-    drawMoose(x, y, m.dir);
-  }
+  drawDarkness();
 
-  // car
-  const blink = s.invuln > 0 && Math.floor(performance.now() / 120) % 2;
-  if (!blink) drawCar(s.x, CAR_Y, s.heading, s.sand > 0);
+  // things that glow in the dark: pole reflectors, moose eyes, tail lights
+  ctx.fillStyle = 'rgba(255,240,200,.85)';
+  for (let k = k1; k >= k0; k--) { const d = k * 70, y = sy(d), c = roadCenter(d);
+    for (const side of [-1, 1]) ctx.fillRect(c + side * (ROAD_W / 2 + 16) - 1.5, y - 30, 3, 4); }
+  ctx.fillStyle = '#d8ffb0';
+  for (const m of s.moose) { const y = sy(m.d); if (y > -80 && y < H + 80) { const x = roadCenter(m.d) + m.off;
+    ctx.beginPath(); ctx.arc(x + m.dir * 33, y - 27, 2, 0, 7); ctx.arc(x + m.dir * 38, y - 25, 2, 0, 7); ctx.fill(); } }
+  if (!blink) drawTailLights(s.x, CAR_Y, s.heading + s.spin);
 
-  // falling snow
-  ctx.fillStyle = 'rgba(255,255,255,.9)';
-  for (const f of s.snow) { ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, 7); ctx.fill(); }
+  for (const f of s.flakes) { ctx.fillStyle = `rgba(255,255,255,${.35 + f.z * .45})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * f.z, 0, 7); ctx.fill(); }
+
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,20,.45)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  // HUD
-  ctx.fillStyle = 'rgba(15,27,45,.75)'; roundRect(8, 8, W - 16, 40, 10); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'left';
-  ctx.fillText(`${(s.dist / 1000).toFixed(2)} km`, 20, 34);
-  ctx.textAlign = 'center'; ctx.fillText(`${Math.round(s.speed * 12)} km/t`, W / 2, 34);
-  ctx.textAlign = 'right'; ctx.fillText('❤️'.repeat(Math.max(0, s.lives)), W - 20, 34);
-  const surf = surfaceAt(s.x, s.dist);
-  if (s.sand > 0) { ctx.fillStyle = '#ffd27a'; ctx.textAlign = 'center'; ctx.fillText(`Strøsand ${s.sand.toFixed(1)}s`, W / 2, 70); }
-  else if (surf === 'ice') { ctx.fillStyle = '#0a5c8a'; ctx.textAlign = 'center'; ctx.fillText('ISHÅLKE!', W / 2, 70); }
-  if (s.msgT > 0) {
-    ctx.globalAlpha = Math.min(1, s.msgT);
-    ctx.fillStyle = '#0f1b2d'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText(s.msg, W / 2, H / 2 - 60); ctx.globalAlpha = 1;
+  if (s.running || s.over) drawHUD();
+}
+
+function drawPatch(p) {
+  const y1 = sy(p.d + p.len), y2 = sy(p.d); if (y2 < -30 || y1 > H + 30) return;
+  const pts = [];
+  for (let i = 0; i <= 16; i++) { const t = i / 16, d = p.d + p.len * (1 - t); pts.push([roadCenter(d) + p.off, sy(d), p.w / 2 * Math.sqrt(Math.sin(t * Math.PI))]); }
+  const outline = f => { ctx.beginPath(); pts.forEach(q => ctx.lineTo(q[0] - q[2] * f, q[1])); for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0] + pts[i][2] * f, pts[i][1]); ctx.closePath(); };
+  outline(1);
+  if (p.type === 'ice') {
+    const g = ctx.createLinearGradient(0, y1, 0, y2); g.addColorStop(0, 'rgba(170,225,255,.85)'); g.addColorStop(.5, 'rgba(215,242,255,.9)'); g.addColorStop(1, 'rgba(140,210,250,.85)');
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 10;
+    const sh = ((s.t * 3) % (p.len + 200)) - 100; ctx.beginPath(); ctx.moveTo(0, y1 + sh); ctx.lineTo(W, y1 + sh - 90); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, y1 + sh + 18); ctx.lineTo(W, y1 + sh - 72); ctx.stroke(); ctx.restore();
+  } else {
+    ctx.fillStyle = 'rgba(245,249,255,.55)'; ctx.fill();
+    outline(.78); ctx.fillStyle = 'rgba(250,252,255,.92)'; ctx.fill();
   }
 }
 
-function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-
-function drawTree(x, y) {
-  ctx.fillStyle = '#2f5d46';
-  ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x - 14, y + 6); ctx.lineTo(x + 14, y + 6); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x - 6, y - 16); ctx.lineTo(x + 6, y - 16); ctx.fill();
-  ctx.fillStyle = '#5b3a24'; ctx.fillRect(x - 2, y + 6, 4, 6);
+function drawSand(x, y) {
+  if (y < -30 || y > H + 30) return;
+  const bob = Math.sin(s.t / 8) * 2;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y + 14, 16, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c99a4b'; rr(ctx, x - 15, y - 14 + bob, 30, 26, 7); ctx.fill();
+  ctx.fillStyle = '#8a6326'; ctx.fillRect(x - 15, y - 6 + bob, 30, 4);
+  ctx.fillStyle = '#fff3d6'; ctx.font = '700 9px Rubik, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SAND', x, y + 8 + bob);
 }
 
-function drawCar(x, y, h, sand) {
+function drawDarkness() {
+  dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, W, H);
+  dctx.fillStyle = 'rgba(6,12,38,.5)'; dctx.fillRect(0, 0, W, H);
+  dctx.globalCompositeOperation = 'destination-out';
+  const h = s.heading + s.spin, fx = Math.sin(h), fy = -Math.cos(h);
+  const ox = s.x + fx * 24, oy = CAR_Y + fy * 24;
+  const g = dctx.createRadialGradient(ox, oy, 10, ox, oy, 380);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.55, 'rgba(0,0,0,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  dctx.fillStyle = g; dctx.beginPath(); dctx.moveTo(ox + fy * 16, oy - fx * 16);
+  for (let a = -.42; a <= .42; a += .07) dctx.lineTo(ox + Math.sin(h + a) * 400, oy - Math.cos(h + a) * 400);
+  dctx.lineTo(ox - fy * 16, oy + fx * 16); dctx.fill();
+  const g2 = dctx.createRadialGradient(s.x, CAR_Y, 0, s.x, CAR_Y, 70); g2.addColorStop(0, 'rgba(0,0,0,.8)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+  dctx.fillStyle = g2; dctx.fillRect(s.x - 70, CAR_Y - 70, 140, 140);
+  ctx.drawImage(dark, 0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g3 = ctx.createRadialGradient(ox, oy, 0, ox, oy, 300); g3.addColorStop(0, 'rgba(255,220,150,.18)'); g3.addColorStop(1, 'rgba(255,220,150,0)');
+  ctx.fillStyle = g3; ctx.beginPath(); ctx.moveTo(ox, oy);
+  for (let a = -.4; a <= .41; a += .1) ctx.lineTo(ox + Math.sin(h + a) * 320, oy - Math.cos(h + a) * 320);
+  ctx.fill(); ctx.restore();
+}
+
+function drawPole(x, y) {
+  ctx.fillStyle = 'rgba(40,60,100,.25)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 1, 6, 2, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff7a00'; ctx.fillRect(x - 1.5, y - 30, 3, 31);
+  ctx.fillStyle = '#ffb066'; ctx.fillRect(x - 1.5, y - 30, 1, 31);
+}
+
+function drawTree(x, y, sc) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = 'rgba(40,60,110,.28)'; ctx.beginPath(); ctx.ellipse(10, 4, 22, 6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#4a3222'; ctx.fillRect(-2.5, -6, 5, 10);
+  for (const [ty, w] of [[-10, 20], [-24, 16], [-36, 11]]) {
+    ctx.fillStyle = '#1d4637'; ctx.beginPath(); ctx.moveTo(0, ty - 18); ctx.lineTo(-w, ty + 4); ctx.lineTo(w, ty + 4); ctx.fill();
+    ctx.fillStyle = '#2b5e49'; ctx.beginPath(); ctx.moveTo(0, ty - 18); ctx.lineTo(w, ty + 4); ctx.lineTo(w * .2, ty + 4); ctx.fill();
+    ctx.fillStyle = '#f2f7ff'; ctx.beginPath(); ctx.moveTo(0, ty - 18); ctx.lineTo(-w * .75, ty - 1); ctx.quadraticCurveTo(-w * .2, ty - 5, w * .1, ty - 1); ctx.lineTo(w * .45, ty - 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCar(x, y, h) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(h);
-  if (sand) { ctx.fillStyle = 'rgba(255,210,122,.5)'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill(); }
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(-15, -24, 34, 52, 8); ctx.fill();
-  ctx.fillStyle = '#d62839'; roundRect(-17, -27, 34, 54, 8); ctx.fill();
-  ctx.fillStyle = '#9fd0f0'; roundRect(-12, -16, 24, 12, 3); ctx.fill();
-  ctx.fillStyle = '#7fb3d5'; roundRect(-12, 10, 24, 9, 3); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(-15, -6, 30, 14); // snow on roof
-  ctx.fillStyle = '#fff6b0'; ctx.fillRect(-14, -29, 7, 4); ctx.fillRect(7, -29, 7, 4);
+  if (s.sand > 0) { const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 44); g.addColorStop(0, 'rgba(255,200,110,.45)'); g.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(0,0,10,.35)'; rr(ctx, -16, -26, 36, 60, 10); ctx.fill();
+  ctx.fillStyle = '#16181d'; for (const [wx, wy] of [[-19, -18], [15, -18], [-19, 10], [15, 10]]) { rr(ctx, wx, wy, 4, 11, 2); ctx.fill(); }
+  const body = ctx.createLinearGradient(-17, 0, 17, 0); body.addColorStop(0, '#a50d22'); body.addColorStop(.45, '#e0213a'); body.addColorStop(1, '#8f0a1d');
+  ctx.fillStyle = body; rr(ctx, -17, -29, 34, 58, 9); ctx.fill();
+  ctx.fillStyle = '#1b2638'; rr(ctx, -13, -17, 26, 11, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(160,200,255,.35)'; ctx.beginPath(); ctx.moveTo(-10, -16); ctx.lineTo(-3, -16); ctx.lineTo(-8, -8); ctx.lineTo(-12, -8); ctx.fill();
+  ctx.fillStyle = '#1b2638'; rr(ctx, -12, 14, 24, 8, 3); ctx.fill();
+  ctx.fillStyle = '#f7fbff'; rr(ctx, -12, -5, 24, 18, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(180,200,230,.8)'; rr(ctx, -12, 9, 24, 4, 2); ctx.fill();
+  ctx.fillStyle = '#a50d22'; ctx.fillRect(-20, -12, 4, 3); ctx.fillRect(16, -12, 4, 3);
+  ctx.fillStyle = '#fff6c8'; rr(ctx, -15, -30, 8, 4, 2); ctx.fill(); rr(ctx, 7, -30, 8, 4, 2); ctx.fill();
+  ctx.restore();
+}
+function drawTailLights(x, y, h) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+  ctx.fillStyle = '#ff3047'; rr(ctx, -15, 26, 8, 3, 1.5); ctx.fill(); rr(ctx, 7, 26, 8, 3, 1.5); ctx.fill();
+  const r = (keys.ArrowDown || keys.s) ? 26 : 14;
+  ctx.globalCompositeOperation = 'lighter';
+  for (const lx of [-11, 11]) { const g = ctx.createRadialGradient(lx, 28, 0, lx, 28, r); g.addColorStop(0, 'rgba(255,40,60,.6)'); g.addColorStop(1, 'rgba(255,40,60,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, 28, r, 0, 7); ctx.fill(); }
   ctx.restore();
 }
 
-function drawMoose(x, y, dir) {
+function drawMoose(x, y, dir, t) {
   ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
-  ctx.fillStyle = '#4a3121';
-  roundRect(-22, -10, 40, 22, 9); ctx.fill();            // body
-  ctx.fillRect(-18, 10, 5, 16); ctx.fillRect(10, 10, 5, 16); // legs
-  roundRect(16, -20, 18, 14, 6); ctx.fill();             // head
-  ctx.strokeStyle = '#c9a36a'; ctx.lineWidth = 3;       // antlers
-  ctx.beginPath(); ctx.moveTo(22, -20); ctx.lineTo(16, -32); ctx.moveTo(22, -20); ctx.lineTo(30, -32);
-  ctx.moveTo(18, -28); ctx.lineTo(12, -30); ctx.moveTo(28, -28); ctx.lineTo(34, -30); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,20,.3)'; ctx.beginPath(); ctx.ellipse(0, 22, 34, 7, 0, 0, 7); ctx.fill();
+  const sw = Math.sin(t / 5) * 5;
+  ctx.strokeStyle = '#3b2617'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(-16 + sw, 22); ctx.moveTo(-8, 4); ctx.lineTo(-8 - sw, 22);
+  ctx.moveTo(12, 4); ctx.lineTo(12 - sw, 22); ctx.moveTo(19, 4); ctx.lineTo(19 + sw, 22); ctx.stroke();
+  ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.ellipse(1, -4, 26, 13, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6e4a2c'; ctx.beginPath(); ctx.ellipse(12, -10, 13, 8, -.3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.moveTo(18, -12); ctx.lineTo(28, -26); ctx.lineTo(36, -24); ctx.lineTo(26, -6); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(34, -24, 9, 6, .35, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c9a36a';
+  ctx.beginPath(); ctx.moveTo(26, -30); ctx.quadraticCurveTo(16, -46, 8, -40); ctx.lineTo(12, -38); ctx.lineTo(10, -46); ctx.lineTo(16, -42); ctx.lineTo(18, -48); ctx.lineTo(22, -40); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(30, -30); ctx.quadraticCurveTo(40, -46, 48, -42); ctx.lineTo(44, -40); ctx.lineTo(48, -48); ctx.lineTo(41, -44); ctx.lineTo(40, -50); ctx.lineTo(36, -41); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(0, -15, 20, 3, 0, 0, 7); ctx.fill();
   ctx.restore();
+}
+
+function drawWarning(alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(W / 2, 140);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d0021b'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(32, 24); ctx.lineTo(-32, 24); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(-14, 16); ctx.lineTo(-12, 4); ctx.lineTo(6, 2); ctx.lineTo(12, -6); ctx.lineTo(17, -3); ctx.lineTo(12, 5); ctx.lineTo(10, 16); ctx.lineTo(7, 16); ctx.lineTo(6, 9); ctx.lineTo(-8, 9); ctx.lineTo(-10, 16); ctx.closePath(); ctx.fill();
+  ctx.fillRect(10, -12, 2, 6); ctx.fillRect(14, -12, 2, 6);
+  ctx.restore();
+}
+
+function heart(x, y, on) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = on ? '#ff4d6a' : 'rgba(255,255,255,.18)';
+  ctx.beginPath(); ctx.moveTo(0, 7); ctx.bezierCurveTo(-12, -2, -7, -12, 0, -5); ctx.bezierCurveTo(7, -12, 12, -2, 0, 7); ctx.fill(); ctx.restore();
+}
+
+function drawHUD() {
+  ctx.fillStyle = 'rgba(8,14,36,.75)'; rr(ctx, 10, 10, W - 20, 54, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cc'; ctx.font = '500 10px Rubik, sans-serif'; ctx.fillText('KJØRT', 24, 29);
+  ctx.fillStyle = '#fff'; ctx.font = '800 20px Rubik, sans-serif'; ctx.fillText(km(s.dist), 24, 52);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#9fb0cc'; ctx.font = '500 10px Rubik, sans-serif'; ctx.fillText('FART', W / 2, 29);
+  ctx.fillStyle = '#fff'; ctx.font = '800 20px Rubik, sans-serif'; ctx.fillText(Math.round(s.speed * 12) + ' km/t', W / 2, 52);
+  for (let i = 0; i < 3; i++) heart(W - 38 - i * 26, 38, i < s.lives);
+
+  const label = s.sand > 0 ? 'Strøsand ' + s.sand.toFixed(1).replace('.', ',') + ' s' : s.surf === 'ice' ? 'Is!' : s.surf === 'snow' ? 'Snø' : 'Asfalt';
+  const col = s.sand > 0 ? '#ffc56b' : s.grip < .2 ? '#8fd6ff' : s.grip < .6 ? '#e6eefb' : '#6fe0a0';
+  ctx.fillStyle = 'rgba(8,14,36,.75)'; rr(ctx, 10, 70, 250, 28, 14); ctx.fill();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cc'; ctx.font = '500 10px Rubik, sans-serif'; ctx.fillText('GREP', 24, 88);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(ctx, 60, 80, 90, 8, 4); ctx.fill();
+  ctx.fillStyle = col; rr(ctx, 60, 80, Math.max(6, 90 * s.grip), 8, 4); ctx.fill();
+  ctx.fillStyle = col; ctx.font = '700 13px Rubik, sans-serif'; ctx.fillText(label, 162, 89);
+
+  const soon = s.moose.some(m => !m.hit && m.d - s.dist > 380 && m.d - s.dist < 1000);
+  if (soon && s.running) drawWarning(.65 + .35 * Math.sin(s.t / 4));
+
+  if (s.msgT > 0) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, s.msgT * 1.5); ctx.textAlign = 'center'; ctx.font = '800 30px Rubik, sans-serif';
+    ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,14,36,.85)'; ctx.strokeText(s.msg, W / 2, H / 2 - 40);
+    ctx.fillStyle = '#fff'; ctx.fillText(s.msg, W / 2, H / 2 - 40); ctx.restore();
+  }
 }
 
 // ---------- loop ----------
-let last = 0;
-function loop(t) {
-  const dt = Math.min(3, (t - last) / (1000 / 60)); last = t;
-  update(dt); draw();
-  requestAnimationFrame(loop);
-}
+let last = performance.now();
+function loop(t) { const dt = Math.min(3, (t - last) / (1000 / 60)); last = t; update(dt); draw(); requestAnimationFrame(loop); }
 
 // ---------- input ----------
 addEventListener('keydown', e => {
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  keys[k] = true;
-  if (k.startsWith('Arrow')) e.preventDefault();
-  if ((k === 'Enter' || k === ' ') && !overlay.classList.contains('hidden')) { e.preventDefault(); start(); }
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
+  if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
+  if ((k === 'Enter' || k === ' ') && !s.running && document.activeElement.tagName !== 'BUTTON') start();
 });
 addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
-function pointer(e) {
-  if (e.buttons === 0 && e.type !== 'pointerdown') return;
-  const r = cv.getBoundingClientRect();
-  touchDir = (e.clientX - r.left) < r.width / 2 ? -1 : 1;
-  keys.ArrowUp = true;
-}
-cv.addEventListener('pointerdown', pointer);
+function pointer(e) { if (!touching) return; const r = cv.getBoundingClientRect(); touchDir = (e.clientX - r.left) < r.width / 2 ? -1 : 1; }
+cv.addEventListener('pointerdown', e => { touching = true; pointer(e); });
 cv.addEventListener('pointermove', pointer);
-const release = () => { touchDir = 0; keys.ArrowUp = false; };
-cv.addEventListener('pointerup', release);
-cv.addEventListener('pointercancel', release);
-cv.addEventListener('pointerleave', release);
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventListener(ev, () => { touching = false; touchDir = 0; });
 
-function start() { reset(); overlay.classList.add('hidden'); }
-startBtn.addEventListener('click', start);
+function start() {
+  reset(); s.running = true; startOv.classList.add('hidden'); endOv.classList.add('hidden');
+  beep(220, .15, 'square', .06, 330);
+}
+document.getElementById('startBtn').addEventListener('click', start);
+document.getElementById('againBtn').addEventListener('click', start);
 
-reset(); state.running = false;
+// idle preview behind the start screen
+reset(); s.dist = 700; s.x = roadCenter(700); for (let i = 0; i < 4; i++) { s.nextPatch = s.dist + 300 + i * 200; spawn(); }
 requestAnimationFrame(loop);
-})();
+}
 </script>
 </body>
 </html>

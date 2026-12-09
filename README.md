@@ -24,7 +24,7 @@ GitHub Pages publishes it automatically. The instructions the AI follows are in 
 
 ## About the games
 
-- Each game is a **single HTML file** with no dependencies, downloads or tracking.
+- Each game is a **single HTML file** with no tracking. Only a web font is loaded from Google Fonts.
 - They work on **desktop and mobile**, with keyboard and touch controls.
 - The in-game text is **Norwegian**.
 - High scores stay in your own browser (`localStorage`).
@@ -34,10 +34,12 @@ GitHub Pages publishes it automatically. The instructions the AI follows are in 
 ## Repository layout
 
 ```
-index.html                     collection page (the site's front page)
-games/YYYY-MM-DD-<slug>/       one folder per game, each with its own index.html
-HISTORY.md                     log of every game: date, story, topic and style
-CLAUDE.md                      instructions for the daily AI run
+index.html                     the front page: a newspaper-style portal of all games
+games/games.js                 the list of games the front page shows (newest first)
+games/YYYY-MM-DD-<slug>/       one folder per game: index.html and a thumb.jpg screenshot
+tools/thumb.js                 makes a game's thumbnail with a headless browser
+HISTORY.md                     log of every game: date, story, topic, source and style
+CLAUDE.md                      instructions and quality bar for the daily AI run
 ```
 
 To play locally, clone the repo and open `index.html` in a browser.

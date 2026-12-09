@@ -2,6 +2,8 @@
 
 This repo gets one new game per day, built by a scheduled Claude Code session.
 The site is served by GitHub Pages from `main` at https://drjevsky.github.io/daily-news-game/.
+The front page (`index.html`) is a newspaper-style portal that renders `games/games.js`. Don't edit `index.html` or
+`README.md` during a daily run.
 
 ## Daily run
 1. Work on `main` (`git fetch origin main && git checkout -B main origin/main`).
@@ -11,16 +13,36 @@ The site is served by GitHub Pages from `main` at https://drjevsky.github.io/dai
    Prefer light or playful stories; never make a game out of deaths, tragedies or real victims.
 4. Pick a **game style** not used in the last ~5 entries (arcade, puzzle, quiz, memory, rhythm/timing,
    physics, sorting, management/tycoon, word game, clicker, platformer, stealth, tower defense…).
-5. Create `games/YYYY-MM-DD-<slug>/index.html`:
-   - one self-contained file, no external assets or network requests
-   - works on desktop and mobile (keyboard and touch)
-   - Norwegian UI text, a short intro tying it to the news, a link back to `../../index.html`
-   - a `<meta name="claude:search">` description right after `<title>`
-   - no real people's likenesses, no brand logos
-6. Test it headless with Playwright: no console errors, play a few seconds, look at a screenshot.
-7. Add the game to the top of the list in `index.html` (below the `NEW GAMES GO AT THE TOP` comment)
-   and append a row to `HISTORY.md` (date, story and topic, link to the source article, game, style).
-8. Commit and push to `main` (`git push origin HEAD:main`; on rejection fetch, merge, push again).
+5. Build `games/YYYY-MM-DD-<slug>/index.html` to the quality bar below. Spend real effort here: this is the product.
+6. Test it with Playwright: no console errors, start the game, play it for a while with real input, and look at
+   screenshots at desktop (1280×900) and phone (390×844) sizes. Fix anything that looks off or plays badly, then look again.
+7. Make the thumbnail: `node tools/thumb.js games/<slug> --click "<start button selector>" --keys <held keys> --wait <ms> --selector "<game area>"`.
+   It writes `thumb.jpg`. Look at it: it should show the game mid-play with the main character visible, not a menu.
+8. Add an entry at the **top** of `games/games.js` (same fields as the existing entries: date, slug, title, topic,
+   style, dek, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
+   (date, story and topic, link to the source article, game, style).
+9. Commit and push to `main` (`git push origin HEAD:main`; on rejection fetch, merge, push again).
    The game is live at `https://drjevsky.github.io/daily-news-game/games/YYYY-MM-DD-<slug>/` a minute later.
 
-Don't edit `README.md` during a daily run; it is the public front page and links to `HISTORY.md` for the game list.
+## Quality bar for every game
+Each game should look like a small indie game made by a good studio, not a programming exercise.
+`games/2026-12-09-glatt-fore/` is the minimum standard to match or beat.
+
+- **One idea from the story.** The mechanic should come out of the news (slippery ice → sliding physics), not be a generic
+  game with the headline pasted on.
+- **A world of its own.** Pick a palette, mood and lighting from the story's setting (a dusky winter road, a bright
+  parliament chamber, a stormy fjord). Use layered shapes with shading, shadows and highlights, gradients for light,
+  particles, small animations (bobbing, blinking, wobble), screen shake and glow. Draw characterful sprites with canvas
+  or SVG. No flat placeholder rectangles, no emoji as game art.
+- **A designed housing.** A page background in the game's palette, a title, one-line lede tying it to the news, a
+  styled start screen that explains the rules with small drawn icons, an in-game HUD in a panel, and a game-over screen
+  with the score, best score (localStorage, wrapped in try/catch) and a retry button.
+- **Game feel.** Ramp the difficulty, give feedback for every action (sound via WebAudio with a mute button, a flash,
+  a particle), and keep a round to about 1–5 minutes.
+- **Crisp and responsive.** Scale the canvas by devicePixelRatio. Keep the aspect ratio fixed and fit it to the screen
+  on phones and desktops without scrolling during play. Support keyboard and touch (44px targets).
+- **Text.** Norwegian UI, a Google Font (via fonts.googleapis.com) with system fallbacks. A short "Nyheten" box
+  under the game with the story and a source link. A "← Alle spill" link to `../../index.html`.
+- **Self-contained.** One HTML file plus `thumb.jpg`. No other external assets or network requests besides Google Fonts.
+  Add a `<meta name="claude:search">` description after `<title>`.
+- No real people's likenesses, no brand logos, no real company names as game elements.
