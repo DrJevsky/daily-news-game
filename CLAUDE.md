@@ -1,7 +1,7 @@
 # Instructions for Claude
 
 This repo gets one new game per day, built by a scheduled Claude Code session.
-The site is served by GitHub Pages from `main` at https://drjevsky.github.io/daily-news-game/.
+The site is served by GitHub Pages from `main` at https://corgidogperson.github.io/daily-news-game/.
 **Never push a daily game to `main`.** Each game goes into a pull request; the owner reviews it and merging publishes it.
 The front page (`index.html`) is a newspaper-style portal that renders `games/games.js`. Don't edit `index.html` or
 `README.md` during a daily run.
@@ -24,13 +24,13 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
    style, dek, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
    (date, story and topic, link to the source article, game, style).
 9. Commit, push the branch (`git push -u origin <branch>`), and open a pull request into `main` with the REST API:
-   `gh api repos/DrJevsky/daily-news-game/pulls -f title="Dagens spill YYYY-MM-DD: <title>" -f head=<branch> -f base=main -F body=@<body file>`.
+   `gh api repos/corgidogperson/daily-news-game/pulls -f title="Dagens spill YYYY-MM-DD: <title>" -f head=<branch> -f base=main -F body=@<body file>`.
    The body is for the owner's review and should contain:
-   - **Play before merging:** `https://raw.githack.com/DrJevsky/daily-news-game/<branch>/games/<slug>/index.html`
-   - the thumbnail: `![<title>](https://github.com/DrJevsky/daily-news-game/blob/<branch>/games/<slug>/thumb.jpg?raw=true)`
+   - **Play before merging:** `https://raw.githack.com/corgidogperson/daily-news-game/<branch>/games/<slug>/index.html`
+   - the thumbnail: `![<title>](https://github.com/corgidogperson/daily-news-game/blob/<branch>/games/<slug>/thumb.jpg?raw=true)`
    - the news story with its source link, why it was chosen, the topic and style (and how they differ from recent days)
    - how to play, and what was tested (sizes, console errors, a play-through)
-   - "Merging publishes it at `https://drjevsky.github.io/daily-news-game/games/<slug>/`."
+   - "Merging publishes it at `https://corgidogperson.github.io/daily-news-game/games/<slug>/`."
    Don't merge the pull request yourself. If yesterday's pull request is still open, leave it alone: build today's from `main`.
 
 ## Quality bar for every game

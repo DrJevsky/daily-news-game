@@ -1,6 +1,6 @@
 # 📰🎮 Dagens nyhetsspill – Daily News Game
 
-**▶ Play: [drjevsky.github.io/daily-news-game](https://drjevsky.github.io/daily-news-game/)**
+**▶ Play: [corgidogperson.github.io/daily-news-game](https://corgidogperson.github.io/daily-news-game/)**
 
 A new little browser game every day, each one inspired by a story in that day's Norwegian news.
 Icy roads become a sliding-car arcade game. Other stories might become a puzzle, a quiz or a rhythm game.
@@ -9,7 +9,7 @@ The topic and the game style change from day to day.
 ## The games
 
 The full list, with the story behind each game, is in **[HISTORY.md](HISTORY.md)**.
-The newest games are at the top of the [collection page](https://drjevsky.github.io/daily-news-game/).
+The newest games are at the top of the [collection page](https://corgidogperson.github.io/daily-news-game/).
 
 ## How it's made
 
