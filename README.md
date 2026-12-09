@@ -1,19 +1,43 @@
-# Daily News Game
+# 📰🎮 Dagens nyhetsspill – Daily News Game
 
-**Play the collection:** https://drjevsky.github.io/daily-news-game/
+**▶ Play: [drjevsky.github.io/daily-news-game](https://drjevsky.github.io/daily-news-game/)**
 
-Every day: pick one Norwegian news story from that day and turn it into a small, self-contained HTML game.
+A new little browser game every day, each one inspired by a story in that day's Norwegian news.
+Icy roads become a sliding-car arcade game. Other stories might become a puzzle, a quiz or a rhythm game.
+The topic and the game style change from day to day.
 
-## Rules for each daily run
-1. Search for today's Norwegian news (e.g. The Local Norway, NRK, newsinenglish.no).
-2. Read `HISTORY.md`. Pick a story whose **topic category** differs from the last ~5 entries
-   (politics, weather, sport, culture, science, nature/animals, economy, local oddities, crime, health…).
-   Prefer light or playful stories; avoid making games out of deaths, tragedies or real victims.
-3. Pick a **game style** not used in the last ~5 entries (arcade, puzzle, quiz, memory, rhythm/timing,
-   physics, sorting, management/tycoon, word game, clicker, platformer, stealth, tower defense…).
-4. Create `games/YYYY-MM-DD-<slug>/index.html`: one file, no external assets, works on desktop + mobile
-   (keyboard and touch), Norwegian UI text, a short intro tying it to the news, and a link back to `../../index.html`.
-   Don't use real people's likenesses or brand logos.
-5. Test it headless (Playwright) for console errors.
-6. Add the game to the top of the list in `index.html` and append a row to `HISTORY.md`.
-7. Commit and push. The game is live at `https://drjevsky.github.io/daily-news-game/games/YYYY-MM-DD-<slug>/` a minute later (GitHub Pages).
+## The games
+
+The full list, with the story behind each game, is in **[HISTORY.md](HISTORY.md)**.
+The newest games are at the top of the [collection page](https://drjevsky.github.io/daily-news-game/).
+
+## How it's made
+
+Every morning a scheduled [Claude Code](https://claude.com/claude-code) session:
+
+1. reads the day's Norwegian news,
+2. picks a story on a different kind of topic from the last few days, leaving out tragedies,
+3. designs and builds a game in a style it hasn't used lately,
+4. tests it in a headless browser, adds it to the collection and pushes it here.
+
+GitHub Pages publishes it automatically. The instructions the AI follows are in [CLAUDE.md](CLAUDE.md).
+
+## About the games
+
+- Each game is a **single HTML file** with no dependencies, downloads or tracking.
+- They work on **desktop and mobile**, with keyboard and touch controls.
+- The in-game text is **Norwegian**.
+- High scores stay in your own browser (`localStorage`).
+- The games are light-hearted takes on the news, not news reporting. Follow the source links in
+  [HISTORY.md](HISTORY.md) for the actual stories.
+
+## Repository layout
+
+```
+index.html                     collection page (the site's front page)
+games/YYYY-MM-DD-<slug>/       one folder per game, each with its own index.html
+HISTORY.md                     log of every game: date, story, topic and style
+CLAUDE.md                      instructions for the daily AI run
+```
+
+To play locally, clone the repo and open `index.html` in a browser.
