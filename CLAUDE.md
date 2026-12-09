@@ -9,7 +9,9 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
 ## Daily run
 1. Start from the latest `main` on a new branch: `git fetch origin main && git checkout -B <branch> origin/main`.
    Use the development branch your session was assigned if it has one; otherwise name it `game/YYYY-MM-DD-<slug>`.
-2. Search for today's Norwegian news (e.g. The Local Norway "Today in Norway", NRK, newsinenglish.no).
+2. Search for today's news in **Norwegian online news outlets only**: e.g. NRK, VG, Dagbladet, Aftenposten, TV 2, E24,
+   regional papers. Don't use foreign or English-language outlets (Bloomberg, Reuters, The Local, newsinenglish.no…),
+   neither for finding the story nor as the `source` link. The source link must point to the Norwegian outlet's article.
 3. Read `HISTORY.md`. Pick a story from today or yesterday whose **topic category** differs from the last ~5 entries
    (politics, weather, sport, culture, science, nature/animals, economy, local oddities, crime, health…).
    Prefer light or playful stories; never make a game out of deaths, tragedies or real victims.
