@@ -1,5 +1,7 @@
 # Daily News Game
 
+**Play the collection:** https://drjevsky.github.io/daily-news-game/
+
 Every day: pick one Norwegian news story from that day and turn it into a small, self-contained HTML game.
 
 ## Rules for each daily run
@@ -14,4 +16,4 @@ Every day: pick one Norwegian news story from that day and turn it into a small,
    Don't use real people's likenesses or brand logos.
 5. Test it headless (Playwright) for console errors.
 6. Add the game to the top of the list in `index.html` and append a row to `HISTORY.md`.
-7. Commit and push.
+7. Commit and push. The game is live at `https://drjevsky.github.io/daily-news-game/games/YYYY-MM-DD-<slug>/` a minute later (GitHub Pages).
