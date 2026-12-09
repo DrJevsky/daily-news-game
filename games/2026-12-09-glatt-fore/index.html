@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Glatt føre! – Dagens nyhetsspill 9. desember 2026</title>
+<style>
+  :root { --ink:#0f1b2d; --snow:#eef4fb; --accent:#ff7a1a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#0f1b2d; color:var(--snow);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; }
+  header { text-align:center; padding:10px 12px 4px; max-width:520px; }
+  header h1 { margin:0; font-size:1.5rem; letter-spacing:.02em; }
+  header p { margin:4px 0 0; font-size:.85rem; opacity:.8; line-height:1.35; }
+  #wrap { position:relative; flex:1; width:100%; max-width:480px; min-height:0; padding:8px; }
+  canvas { display:block; width:100%; height:100%; border-radius:12px; background:#dfe9f3;
+    touch-action:none; box-shadow:0 8px 30px rgba(0,0,0,.4); }
+  #overlay { position:absolute; inset:8px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; background:rgba(15,27,45,.82); border-radius:12px; padding:24px; }
+  #overlay h2 { margin:0 0 8px; font-size:1.8rem; }
+  #overlay p { margin:6px 0; max-width:340px; line-height:1.4; font-size:.95rem; }
+  button { margin-top:14px; font:inherit; font-weight:700; font-size:1.1rem; padding:12px 28px; border:0;
+    border-radius:999px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  .hidden { display:none !important; }
+  footer { font-size:.75rem; opacity:.6; padding:4px 12px 10px; text-align:center; }
+  footer a { color:inherit; }
+  kbd { background:#24364f; border-radius:4px; padding:1px 6px; font-size:.85em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>❄️ Glatt føre!</h1>
+  <p>Varselet i dag: is og snø gjør veiene glatte i hele landet. Kom deg hjem trygt. Hold bilen på veien, styr unna elgen og samle strøsand for bedre grep.</p>
+</header>
+<div id="wrap">
+  <canvas id="c" width="440" height="640" aria-label="Kjørespill på glatt vei"></canvas>
+  <div id="overlay">
+    <h2 id="ovTitle">Glatt føre!</h2>
+    <p id="ovText">Styr med <kbd>←</kbd> <kbd>→</kbd> (eller trykk venstre/høyre side av skjermen). Gass med <kbd>↑</kbd>, brems med <kbd>↓</kbd>.<br><br>
+      <b style="color:#7fd3ff">Blå is</b> gir nesten null grep. <b style="color:#ffd27a">Sandsekker</b> gir piggdekk-grep i noen sekunder. Du har 3 liv.</p>
+    <button id="startBtn">Kjør!</button>
+  </div>
+</div>
+<footer>Basert på nyhetene 9. desember 2026: farevarsel om glatte veier over hele Norge. ·
+  <a href="../../index.html">Alle spill</a></footer>
+
+<script>
+(() => {
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const overlay = document.getElementById('overlay');
+const ovTitle = document.getElementById('ovTitle');
+const ovText = document.getElementById('ovText');
+const startBtn = document.getElementById('startBtn');
+
+const ROAD_W = 210;
+const CAR_Y = H - 130;
+const keys = {};
+let touchDir = 0;
+
+// --- road shape: sum of sines, function of world distance ---
+const seed = Math.random() * 1000;
+function roadCenter(d) {
+  const amp = Math.min(110, 40 + d / 120);
+  return W / 2 + Math.sin((d + seed) / 260) * amp * 0.6 + Math.sin((d + seed) / 97) * amp * 0.35;
+}
+
+let state, best = +localStorage.getItem('glattBest') || 0;
+
+function reset() {
+  state = {
+    dist: 0, speed: 3, x: W / 2, vx: 0, heading: 0,
+    lives: 3, invuln: 0, sand: 0, running: true,
+    patches: [], items: [], moose: [], snow: [],
+    nextPatch: 300, nextItem: 500, nextMoose: 1400, shake: 0, msg: '', msgT: 0
+  };
+  for (let i = 0; i < 70; i++) state.snow.push({ x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2 });
+}
+
+// --- spawning in world coords (distance d ahead) ---
+function spawn() {
+  const s = state, ahead = s.dist + H + 50;
+  if (ahead > s.nextPatch) {
+    const icy = Math.random() < Math.min(0.75, 0.35 + s.dist / 20000);
+    s.patches.push({ d: ahead, len: 120 + Math.random() * 220, off: (Math.random() - 0.5) * 80,
+      w: 100 + Math.random() * 120, type: icy ? 'ice' : 'snow' });
+    s.nextPatch = ahead + 180 + Math.random() * 260;
+  }
+  if (ahead > s.nextItem) {
+    s.items.push({ d: ahead, off: (Math.random() - 0.5) * (ROAD_W - 50), taken: false });
+    s.nextItem = ahead + 700 + Math.random() * 900;
+  }
+  if (ahead > s.nextMoose) {
+    s.moose.push({ d: ahead, off: Math.random() < 0.5 ? -ROAD_W : ROAD_W, dir: 0, hit: false });
+    s.moose[s.moose.length - 1].dir = s.moose[s.moose.length - 1].off < 0 ? 1 : -1;
+    s.nextMoose = ahead + Math.max(700, 1800 - s.dist / 15) + Math.random() * 900;
+  }
+  const cut = s.dist - 200;
+  s.patches = s.patches.filter(p => p.d + p.len > cut);
+  s.items = s.items.filter(p => p.d > cut && !p.taken);
+  s.moose = s.moose.filter(p => p.d > cut);
+}
+
+// screen y for world distance d
+const sy = d => CAR_Y - (d - state.dist);
+
+function surfaceAt(x, d) {
+  for (const p of state.patches) {
+    if (d >= p.d && d <= p.d + p.len) {
+      const cx = roadCenter(d) + p.off;
+      if (Math.abs(x - cx) < p.w / 2) return p.type;
+    }
+  }
+  return 'asphalt';
+}
+
+function update(dt) {
+  const s = state;
+  if (!s.running) return;
+  const steer = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0) + touchDir;
+  const gas = keys.ArrowUp || keys.w, brake = keys.ArrowDown || keys.s;
+
+  const maxSpeed = 7 + Math.min(5, s.dist / 4000);
+  if (gas) s.speed += 0.08 * dt; else s.speed += 0.02 * dt;
+  if (brake) s.speed -= 0.15 * dt;
+  s.speed = Math.max(2, Math.min(maxSpeed, s.speed));
+
+  const surf = surfaceAt(s.x, s.dist);
+  let grip = surf === 'ice' ? 0.07 : surf === 'snow' ? 0.35 : 1;
+  if (s.sand > 0) { grip = Math.max(grip, 0.85); s.sand -= dt / 60; }
+
+  // heading responds to steering, scaled by grip; velocity follows heading by grip
+  s.heading += steer * 0.045 * dt * (0.4 + grip * 0.6);
+  s.heading *= Math.pow(1 - 0.08 * grip, dt);
+  s.heading = Math.max(-0.9, Math.min(0.9, s.heading));
+  const targetVx = Math.sin(s.heading) * s.speed;
+  s.vx += (targetVx - s.vx) * Math.min(1, 0.25 * grip * dt);
+  s.x += s.vx * dt;
+
+  s.dist += s.speed * dt;
+
+  // off road?
+  const c = roadCenter(s.dist);
+  if (Math.abs(s.x - c) > ROAD_W / 2 - 8 && s.invuln <= 0) crash('I grøfta!');
+
+  // items
+  for (const it of s.items) {
+    const ix = roadCenter(it.d) + it.off, iy = sy(it.d);
+    if (!it.taken && Math.abs(ix - s.x) < 26 && Math.abs(iy - CAR_Y) < 30) {
+      it.taken = true; s.sand = 5; flash('Strøsand! Godt grep');
+    }
+  }
+  // moose
+  for (const m of s.moose) {
+    if (sy(m.d) > -60) m.off += m.dir * 1.3 * dt;
+    const mx = roadCenter(m.d) + m.off, my = sy(m.d);
+    if (!m.hit && s.invuln <= 0 && Math.abs(mx - s.x) < 34 && Math.abs(my - CAR_Y) < 38) {
+      m.hit = true; crash('Elg i veien!');
+    }
+  }
+  if (s.invuln > 0) s.invuln -= dt / 60;
+  if (s.shake > 0) s.shake -= dt;
+  if (s.msgT > 0) s.msgT -= dt / 60;
+  for (const f of s.snow) { f.y += (f.s + s.speed * 0.6) * dt; f.x += Math.sin(f.y / 40) * 0.3; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } }
+  spawn();
+}
+
+function flash(t) { state.msg = t; state.msgT = 1.4; }
+
+function crash(reason) {
+  const s = state;
+  s.lives--; s.shake = 18; s.invuln = 2; s.speed = 2.5;
+  s.x = roadCenter(s.dist); s.vx = 0; s.heading = 0;
+  flash(reason);
+  if (s.lives <= 0) gameOver(reason);
+}
+
+function gameOver(reason) {
+  state.running = false;
+  const km = (state.dist / 1000).toFixed(2);
+  const isBest = state.dist > best;
+  if (isBest) { best = state.dist; localStorage.setItem('glattBest', best); }
+  ovTitle.textContent = reason;
+  ovText.innerHTML = `Du kom <b>${km} km</b> før kvelden var over.<br>` +
+    (isBest ? '🏆 Ny rekord!' : `Rekord: ${(best / 1000).toFixed(2)} km`) +
+    '<br><br><i>Tips: senk farten når veien glinser.</i>';
+  startBtn.textContent = 'Prøv igjen';
+  overlay.classList.remove('hidden');
+  startBtn.focus();
+}
+
+// ---------- drawing ----------
+function draw() {
+  const s = state;
+  ctx.save();
+  if (s.shake > 0) ctx.translate((Math.random() - 0.5) * s.shake, (Math.random() - 0.5) * s.shake);
+  // snowy ground
+  ctx.fillStyle = '#e8f0f8'; ctx.fillRect(-20, -20, W + 40, H + 40);
+
+  // trees along the road
+  for (let y = -40; y < H + 40; y += 8) {
+    const d = s.dist + (CAR_Y - y);
+    if (Math.floor(d / 90) !== Math.floor((d - 8) / 90)) {
+      const c = roadCenter(d), side = (Math.floor(d / 90) % 2) ? 1 : -1;
+      drawTree(c + side * (ROAD_W / 2 + 30 + ((d * 7) % 40)), y);
+      drawTree(c - side * (ROAD_W / 2 + 60 + ((d * 13) % 60)), y + 20);
+    }
+  }
+
+  // road
+  ctx.fillStyle = '#5b6573';
+  ctx.beginPath();
+  for (let y = -10; y <= H + 10; y += 10) { const c = roadCenter(s.dist + CAR_Y - y); ctx.lineTo(c - ROAD_W / 2, y); }
+  for (let y = H + 10; y >= -10; y -= 10) { const c = roadCenter(s.dist + CAR_Y - y); ctx.lineTo(c + ROAD_W / 2, y); }
+  ctx.fill();
+  // snow banks
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    for (let y = -10; y <= H + 10; y += 10) ctx.lineTo(roadCenter(s.dist + CAR_Y - y) + side * (ROAD_W / 2 + 3), y);
+    ctx.stroke();
+  }
+  // centre dashes
+  ctx.strokeStyle = '#f4d35e'; ctx.lineWidth = 4;
+  for (let y = -10; y <= H + 10; y += 4) {
+    const d = s.dist + CAR_Y - y;
+    if (Math.floor(d / 30) % 2 === 0) {
+      const c1 = roadCenter(d), c2 = roadCenter(d - 4);
+      ctx.beginPath(); ctx.moveTo(c1, y); ctx.lineTo(c2, y + 4); ctx.stroke();
+    }
+  }
+
+  // patches
+  for (const p of s.patches) {
+    const y1 = sy(p.d + p.len), y2 = sy(p.d);
+    if (y2 < -20 || y1 > H + 20) continue;
+    ctx.fillStyle = p.type === 'ice' ? 'rgba(140,215,255,.75)' : 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    for (let y = y1; y <= y2; y += 8) { const d = s.dist + CAR_Y - y; const t = (y - y1) / (y2 - y1);
+      const w = p.w / 2 * Math.sin(t * Math.PI) ** 0.5; ctx.lineTo(roadCenter(d) + p.off - w, y); }
+    for (let y = y2; y >= y1; y -= 8) { const d = s.dist + CAR_Y - y; const t = (y - y1) / (y2 - y1);
+      const w = p.w / 2 * Math.sin(t * Math.PI) ** 0.5; ctx.lineTo(roadCenter(d) + p.off + w, y); }
+    ctx.fill();
+    if (p.type === 'ice') { // glints
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      for (let k = 0; k < 4; k++) { const d = p.d + p.len * (k + .5) / 4; ctx.fillRect(roadCenter(d) + p.off + ((k * 37) % 50) - 25, sy(d), 10, 2); }
+    }
+  }
+
+  // sand bags
+  for (const it of s.items) {
+    const x = roadCenter(it.d) + it.off, y = sy(it.d);
+    if (y < -30 || y > H + 30) continue;
+    ctx.fillStyle = '#c99a4b'; roundRect(x - 14, y - 12, 28, 24, 6); ctx.fill();
+    ctx.fillStyle = '#7a5520'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('SAND', x, y + 4);
+  }
+
+  // moose
+  for (const m of s.moose) {
+    const x = roadCenter(m.d) + m.off, y = sy(m.d);
+    if (y < -60 || y > H + 60) continue;
+    drawMoose(x, y, m.dir);
+  }
+
+  // car
+  const blink = s.invuln > 0 && Math.floor(performance.now() / 120) % 2;
+  if (!blink) drawCar(s.x, CAR_Y, s.heading, s.sand > 0);
+
+  // falling snow
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (const f of s.snow) { ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, 7); ctx.fill(); }
+  ctx.restore();
+
+  // HUD
+  ctx.fillStyle = 'rgba(15,27,45,.75)'; roundRect(8, 8, W - 16, 40, 10); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(`${(s.dist / 1000).toFixed(2)} km`, 20, 34);
+  ctx.textAlign = 'center'; ctx.fillText(`${Math.round(s.speed * 12)} km/t`, W / 2, 34);
+  ctx.textAlign = 'right'; ctx.fillText('❤️'.repeat(Math.max(0, s.lives)), W - 20, 34);
+  const surf = surfaceAt(s.x, s.dist);
+  if (s.sand > 0) { ctx.fillStyle = '#ffd27a'; ctx.textAlign = 'center'; ctx.fillText(`Strøsand ${s.sand.toFixed(1)}s`, W / 2, 70); }
+  else if (surf === 'ice') { ctx.fillStyle = '#0a5c8a'; ctx.textAlign = 'center'; ctx.fillText('ISHÅLKE!', W / 2, 70); }
+  if (s.msgT > 0) {
+    ctx.globalAlpha = Math.min(1, s.msgT);
+    ctx.fillStyle = '#0f1b2d'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(s.msg, W / 2, H / 2 - 60); ctx.globalAlpha = 1;
+  }
+}
+
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+function drawTree(x, y) {
+  ctx.fillStyle = '#2f5d46';
+  ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x - 14, y + 6); ctx.lineTo(x + 14, y + 6); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(x, y - 30); ctx.lineTo(x - 6, y - 16); ctx.lineTo(x + 6, y - 16); ctx.fill();
+  ctx.fillStyle = '#5b3a24'; ctx.fillRect(x - 2, y + 6, 4, 6);
+}
+
+function drawCar(x, y, h, sand) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(h);
+  if (sand) { ctx.fillStyle = 'rgba(255,210,122,.5)'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; roundRect(-15, -24, 34, 52, 8); ctx.fill();
+  ctx.fillStyle = '#d62839'; roundRect(-17, -27, 34, 54, 8); ctx.fill();
+  ctx.fillStyle = '#9fd0f0'; roundRect(-12, -16, 24, 12, 3); ctx.fill();
+  ctx.fillStyle = '#7fb3d5'; roundRect(-12, 10, 24, 9, 3); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-15, -6, 30, 14); // snow on roof
+  ctx.fillStyle = '#fff6b0'; ctx.fillRect(-14, -29, 7, 4); ctx.fillRect(7, -29, 7, 4);
+  ctx.restore();
+}
+
+function drawMoose(x, y, dir) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
+  ctx.fillStyle = '#4a3121';
+  roundRect(-22, -10, 40, 22, 9); ctx.fill();            // body
+  ctx.fillRect(-18, 10, 5, 16); ctx.fillRect(10, 10, 5, 16); // legs
+  roundRect(16, -20, 18, 14, 6); ctx.fill();             // head
+  ctx.strokeStyle = '#c9a36a'; ctx.lineWidth = 3;       // antlers
+  ctx.beginPath(); ctx.moveTo(22, -20); ctx.lineTo(16, -32); ctx.moveTo(22, -20); ctx.lineTo(30, -32);
+  ctx.moveTo(18, -28); ctx.lineTo(12, -30); ctx.moveTo(28, -28); ctx.lineTo(34, -30); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- loop ----------
+let last = 0;
+function loop(t) {
+  const dt = Math.min(3, (t - last) / (1000 / 60)); last = t;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+// ---------- input ----------
+addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  keys[k] = true;
+  if (k.startsWith('Arrow')) e.preventDefault();
+  if ((k === 'Enter' || k === ' ') && !overlay.classList.contains('hidden')) { e.preventDefault(); start(); }
+});
+addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+function pointer(e) {
+  if (e.buttons === 0 && e.type !== 'pointerdown') return;
+  const r = cv.getBoundingClientRect();
+  touchDir = (e.clientX - r.left) < r.width / 2 ? -1 : 1;
+  keys.ArrowUp = true;
+}
+cv.addEventListener('pointerdown', pointer);
+cv.addEventListener('pointermove', pointer);
+const release = () => { touchDir = 0; keys.ArrowUp = false; };
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', release);
+cv.addEventListener('pointerleave', release);
+
+function start() { reset(); overlay.classList.add('hidden'); }
+startBtn.addEventListener('click', start);
+
+reset(); state.running = false;
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
