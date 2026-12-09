@@ -25,6 +25,8 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
 8. Add an entry at the **top** of `games/games.js` (same fields as the existing entries: date, slug, title, topic,
    style, dek, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
    (date, story and topic, link to the source article, game, style).
+   Then run `node tools/seo.js`: it adds search and sharing tags (meta description from `dek`, canonical, Open Graph
+   with `thumb.jpg`) to the new game's `<head>` and regenerates `sitemap.xml`. Don't hand-edit the `<!-- seo -->` block.
 9. Commit, push the branch (`git push -u origin <branch>`), and open a pull request into `main` with the REST API:
    `gh api repos/corgidogperson/daily-news-game/pulls -f title="Dagens spill YYYY-MM-DD: <title>" -f head=<branch> -f base=main -F body=@<body file>`.
    The body is for the owner's review and should contain:
