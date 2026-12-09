@@ -18,9 +18,9 @@ Every morning a scheduled [Claude Code](https://claude.com/claude-code) session:
 1. reads the day's Norwegian news,
 2. picks a story on a different kind of topic from the last few days, leaving out tragedies,
 3. designs and builds a game in a style it hasn't used lately,
-4. tests it in a headless browser, adds it to the collection and pushes it here.
+4. tests it in a headless browser and opens a pull request with a playable preview.
 
-GitHub Pages publishes it automatically. The instructions the AI follows are in [CLAUDE.md](CLAUDE.md).
+Each game is reviewed by a person before it's merged. Merging publishes it on GitHub Pages. The instructions the AI follows are in [CLAUDE.md](CLAUDE.md).
 
 ## About the games
 

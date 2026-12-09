@@ -2,11 +2,13 @@
 
 This repo gets one new game per day, built by a scheduled Claude Code session.
 The site is served by GitHub Pages from `main` at https://drjevsky.github.io/daily-news-game/.
+**Never push a daily game to `main`.** Each game goes into a pull request; the owner reviews it and merging publishes it.
 The front page (`index.html`) is a newspaper-style portal that renders `games/games.js`. Don't edit `index.html` or
 `README.md` during a daily run.
 
 ## Daily run
-1. Work on `main` (`git fetch origin main && git checkout -B main origin/main`).
+1. Start from the latest `main` on a new branch: `git fetch origin main && git checkout -B <branch> origin/main`.
+   Use the development branch your session was assigned if it has one; otherwise name it `game/YYYY-MM-DD-<slug>`.
 2. Search for today's Norwegian news (e.g. The Local Norway "Today in Norway", NRK, newsinenglish.no).
 3. Read `HISTORY.md`. Pick a story from today or yesterday whose **topic category** differs from the last ~5 entries
    (politics, weather, sport, culture, science, nature/animals, economy, local oddities, crime, health…).
@@ -21,8 +23,15 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
 8. Add an entry at the **top** of `games/games.js` (same fields as the existing entries: date, slug, title, topic,
    style, dek, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
    (date, story and topic, link to the source article, game, style).
-9. Commit and push to `main` (`git push origin HEAD:main`; on rejection fetch, merge, push again).
-   The game is live at `https://drjevsky.github.io/daily-news-game/games/YYYY-MM-DD-<slug>/` a minute later.
+9. Commit, push the branch (`git push -u origin <branch>`), and open a pull request into `main` with the REST API:
+   `gh api repos/DrJevsky/daily-news-game/pulls -f title="Dagens spill YYYY-MM-DD: <title>" -f head=<branch> -f base=main -F body=@<body file>`.
+   The body is for the owner's review and should contain:
+   - **Play before merging:** `https://raw.githack.com/DrJevsky/daily-news-game/<branch>/games/<slug>/index.html`
+   - the thumbnail: `![<title>](https://github.com/DrJevsky/daily-news-game/blob/<branch>/games/<slug>/thumb.jpg?raw=true)`
+   - the news story with its source link, why it was chosen, the topic and style (and how they differ from recent days)
+   - how to play, and what was tested (sizes, console errors, a play-through)
+   - "Merging publishes it at `https://drjevsky.github.io/daily-news-game/games/<slug>/`."
+   Don't merge the pull request yourself. If yesterday's pull request is still open, leave it alone: build today's from `main`.
 
 ## Quality bar for every game
 Each game should look like a small indie game made by a good studio, not a programming exercise.
