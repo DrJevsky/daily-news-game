@@ -7,8 +7,8 @@ window.GAMES = [
     topic: "Romfart og vitenskap",
     style: "Fysikk",
     dek: "Skyt opp raketter fra Andøya under nordlyset. Vipp raketten over i en jevn bue, hold deg i statens korridor og få satellittene i bane før drivstoffet tar slutt.",
-    story: "Staten tar over planleggingen av romhavna på Andøya fra kommunen.",
-    source: { name: "Bloomberg", url: "https://www.bloomberg.com/news/articles/2026-12-09/norway-s-government-takes-over-arctic-spaceport-planning" },
+    story: "Regjeringen tar full styring over planarbeidet rundt romhavna på Andøya.",
+    source: { name: "NRK", url: "https://www.nrk.no/artikkel/staten-overtar-ansvaret-stor-strategisk-betydning-1535324" },
     controls: "Piltaster eller trykk på skjermen",
     minutes: 3
   },
