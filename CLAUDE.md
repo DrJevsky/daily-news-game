@@ -63,9 +63,9 @@ Each game should look like a small indie game made by a good studio, not a progr
     25 tonn. Det ekte vogntoget …"), with a "Les saken hos <outlet>" button next to the retry button.
 - **Toppliste.** Every game uses the shared leaderboard in `games/leaderboard.js` (database side: `supabase/leaderboard.sql`).
   Load it with `<script src="../leaderboard.js"></script>` before the game script, then in the game's own script call
-  `Leaderboard.init({ game: '<slug>', format: n => fmt(n) + ' poeng' })` once (inside the game's scope, so `format` can use
-  its helpers), `Leaderboard.start()` when a round starts and `Leaderboard.finish(Math.round(score))` in the game-over
-  function. The score must be a whole number where higher is better. The widget adds a nickname field and rank line above
+  `window.Leaderboard?.init({ game: '<slug>', format: n => fmt(n) + ' poeng' })` once (inside the game's scope, so `format` can use
+  its helpers), `window.Leaderboard?.start()` when a round starts and `window.Leaderboard?.finish(Math.round(score))` in the
+  game-over function (the `?.` keeps the game working if the script fails to load). The score must be a whole number where higher is better. The widget adds a nickname field and rank line above
   the "I virkeligheten" box and a "Toppliste" button in the header; check that the game-over screen still fits on a phone.
   It hides itself when Supabase isn't configured, so test it with a mocked `https://*.supabase.co/rest/v1/rpc/*` route.
 - **Self-contained.** One HTML file plus `thumb.jpg`, and the shared `../leaderboard.js`. No other external assets or

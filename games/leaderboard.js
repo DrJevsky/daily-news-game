@@ -9,8 +9,8 @@
 (function () {
   'use strict';
   // Supabase → Project Settings → API. The publishable (or legacy "anon") key is meant to be public.
-  var SUPABASE_URL = '';
-  var SUPABASE_KEY = '';
+  var SUPABASE_URL = 'https://zvdessdvhgukrqigicyt.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_gw6mehvrf3rx_3EYLtEAwg_Q9vO1Mc1';
 
   var cfg = null, run = null, runP = null, lastScore = null, period = 'day', box = null, panel = null, posting = false;
   var on = !!(SUPABASE_URL && SUPABASE_KEY);

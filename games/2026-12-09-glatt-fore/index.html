@@ -348,7 +348,7 @@ function gameOver() {
   document.getElementById('endDist').textContent = km(s.dist);
   document.getElementById('endFact').innerHTML = 'Du kom <b>' + km(s.dist) + '</b>. ' + FACT;
   document.getElementById('endRecord').textContent = isBest ? 'Ny rekord!' : 'Rekord: ' + km(best);
-  Leaderboard.finish(Math.round(s.dist));
+  window.Leaderboard?.finish(Math.round(s.dist));
   endOv.classList.remove('hidden');
   document.getElementById('againBtn').focus();
 }
@@ -594,7 +594,7 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventList
 
 function start() {
   reset(); s.running = true; startOv.classList.add('hidden'); endOv.classList.add('hidden');
-  Leaderboard.start();
+  window.Leaderboard?.start();
   beep(220, .15, 'square', .06, 330);
 }
 document.getElementById('startBtn').addEventListener('click', start);
@@ -603,7 +603,7 @@ document.getElementById('againBtn').addEventListener('click', start);
 // idle preview behind the start screen
 reset(); s.dist = 700; s.x = roadCenter(700); for (let i = 0; i < 4; i++) { s.nextPatch = s.dist + 300 + i * 200; spawn(); }
 requestAnimationFrame(loop);
-Leaderboard.init({ game: '2026-12-09-glatt-fore', format: n => km(n) });
+window.Leaderboard?.init({ game: '2026-12-09-glatt-fore', format: n => km(n) });
 }
 </script>
 </body>

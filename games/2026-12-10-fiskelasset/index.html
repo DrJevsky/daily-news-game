@@ -595,7 +595,7 @@ function endGame(won) {
   const kg = s.sorted * KG_PER;
   const newBest = s.score > best;
   if (newBest) { best = s.score; try { localStorage.setItem('fiskBest', best); } catch (e) {} }
-  Leaderboard.finish(Math.round(s.score));
+  window.Leaderboard?.finish(Math.round(s.score));
   setTimeout(() => {
     document.getElementById('endTitle').textContent = won ? 'Lasset er berget!' : 'Fisken er tapt!';
     document.getElementById('endScore').textContent = fmt(s.score) + ' poeng';
@@ -613,7 +613,7 @@ function endGame(won) {
 
 function start() {
   reset(); s.running = true;
-  Leaderboard.start();
+  window.Leaderboard?.start();
   startOv.classList.add('hidden'); endOv.classList.add('hidden');
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
   cv.focus && cv.focus();
@@ -854,7 +854,7 @@ requestAnimationFrame(t => { last = t; loop(t); });
 
 // debug hook for automated tests
 window.__fisk = { get state() { return s; }, front: () => front() };
-Leaderboard.init({ game: '2026-12-10-fiskelasset', format: n => fmt(n) + ' poeng' });
+window.Leaderboard?.init({ game: '2026-12-10-fiskelasset', format: n => fmt(n) + ' poeng' });
 }
 </script>
 </body>
