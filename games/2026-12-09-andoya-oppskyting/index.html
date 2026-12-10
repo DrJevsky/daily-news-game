@@ -168,6 +168,7 @@
 </aside>
 </div>
 
+<script src="../leaderboard.js"></script>
 <script>
 {
 const FACT = 'Den 9. desember tok staten over planarbeidet for romhavna på Andøya, som regjeringen mener har <b>«stor strategisk betydning»</b>.';
@@ -396,6 +397,7 @@ function gameOver() {
   document.getElementById('endFact').innerHTML = 'Du fikk <b>' + (s.sats === 1 ? '1 satellitt' : s.sats + ' satellitter') + '</b> i bane. ' + FACT;
   document.getElementById('endSats').textContent = s.sats === 1 ? '1 satellitt i bane' : s.sats + ' satellitter i bane';
   document.getElementById('endRecord').textContent = isBest && s.score > 0 ? 'Ny rekord!' : 'Rekord: ' + fmt(best) + ' poeng';
+  Leaderboard.finish(Math.round(s.score));
   endOv.classList.remove('hidden'); document.getElementById('againBtn').focus();
 }
 
@@ -777,6 +779,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointers
 function start() {
   audio(); if (ac && ac.state === 'suspended') ac.resume();
   newGame(); s.phase = 'count'; startOv.classList.add('hidden'); endOv.classList.add('hidden');
+  Leaderboard.start();
 }
 document.getElementById('startBtn').addEventListener('click', start);
 document.getElementById('againBtn').addEventListener('click', start);
@@ -784,6 +787,7 @@ window.__rocket = () => s; // read-only hook used by the automated tests
 
 newGame();
 requestAnimationFrame(loop);
+Leaderboard.init({ game: '2026-12-09-andoya-oppskyting', format: n => fmt(n) + ' poeng' });
 }
 </script>
 </body>
