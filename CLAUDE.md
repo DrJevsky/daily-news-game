@@ -57,7 +57,7 @@ Each game should look like a small indie game made by a good studio, not a progr
 - **Text.** Norwegian UI, a Google Font (via fonts.googleapis.com) with system fallbacks. A "← Alle spill" link to `../../index.html`.
 - **The news, clearly.** Copy the news markup and CSS from `games/2026-12-10-fiskelasset/` (`.pill`, `.layout`/`.col`, `.clip`,
   `.fact`, `.btns`/`.ghost`, Source Serif 4 for headlines, `--newsH` in the stage height) and fill in today's story:
-  - a cream newspaper clipping ("Nyheten bak spillet": headline, 2–3 sentence summary, outlet · date, "Les saken →") beside
+  - a cream newspaper clipping ("Nyheten bak spillet": headline, 2–3 sentence summary, outlet · date, "Les saken →"; every link to the article opens in a new tab with `target="_blank" rel="noopener"`) beside
     the game on desktop, and below it on phones, where a one-line source pill also sits above the game;
   - an "I virkeligheten" box on the game-over screen that ties the player's result to the real story ("Du berget 18 av
     25 tonn. Det ekte vogntoget …"), with a "Les saken hos <outlet>" button next to the retry button.

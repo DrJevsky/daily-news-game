@@ -154,7 +154,7 @@ if (lead) {
       <p class="kicker">${isToday ? 'I dag' : 'Siste spill'} · ${esc(lead.topic)}</p>
       <h2><a href="${href(lead)}">${esc(lead.title)}</a></h2>
       <p class="dek">${esc(lead.dek)}</p>
-      <p class="behind"><b>Nyheten bak spillet</b>${esc(lead.story)} ${lead.source ? `<a href="${esc(lead.source.url)}">${esc(lead.source.name)}</a>` : ''}</p>
+      <p class="behind"><b>Nyheten bak spillet</b>${esc(lead.story)} ${lead.source ? `<a href="${esc(lead.source.url)}" target="_blank" rel="noopener">${esc(lead.source.name)}</a>` : ''}</p>
       <div class="meta"><span>${esc(cap(fmtShort(parse(lead.date))))}</span><span>${esc(lead.style)}</span><span>${esc(lead.controls)}</span>${lead.minutes ? `<span>Ca. ${esc(lead.minutes)} min</span>` : ''}</div>
       <a class="btn" href="${href(lead)}">Spill dagens spill <span aria-hidden="true">→</span></a>
     </div>`;
