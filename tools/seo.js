@@ -1,6 +1,6 @@
 // Search and sharing tags for every game, plus sitemap.xml: node tools/seo.js
 // Reads games/games.js, writes a marked <!-- seo --> block after each game's <title>/claude:search meta
-// (description, canonical, Open Graph, Twitter card, favicon links) and regenerates sitemap.xml. Safe to run again.
+// (description, canonical, Open Graph, Twitter card, favicon links, GoatCounter visitor stats) and regenerates sitemap.xml. Safe to run again.
 const fs = require('fs');
 const path = require('path');
 const BASE = 'https://nyhetsspill.no/';
@@ -33,6 +33,7 @@ for (const g of games) {
     '<link rel="icon" href="/favicon.ico" sizes="48x48">',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<script data-goatcounter="https://corgidogperson.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>',
     '<!-- /seo -->'
   ].join('\n');
   let html = fs.readFileSync(file, 'utf8');
