@@ -26,7 +26,7 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
    style, dek, headline, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
    (date, story and topic, link to the source article, game, style).
    Then run `node tools/seo.js`: it adds search and sharing tags (meta description from `dek`, canonical, Open Graph
-   with `thumb.jpg`) to the new game's `<head>` and regenerates `sitemap.xml`. Don't hand-edit the `<!-- seo -->` block.
+   with `thumb.jpg`, GoatCounter stats) to the new game's `<head>` and regenerates `sitemap.xml`. Don't hand-edit the `<!-- seo -->` block.
 9. Commit, push the branch (`git push -u origin <branch>`), and open a pull request into `main` with the REST API:
    `gh api repos/corgidogperson/daily-news-game/pulls -f title="Dagens spill YYYY-MM-DD: <title>" -f head=<branch> -f base=main -F body=@<body file>`.
    The body is for the owner's review and should contain:
@@ -69,6 +69,7 @@ Each game should look like a small indie game made by a good studio, not a progr
   the "I virkeligheten" box and a "Toppliste" button in the header; check that the game-over screen still fits on a phone.
   It hides itself when Supabase isn't configured, so test it with a mocked `https://*.supabase.co/rest/v1/rpc/*` route.
 - **Self-contained.** One HTML file plus `thumb.jpg`, and the shared `../leaderboard.js`. No other external assets or
-  network requests besides Google Fonts and the leaderboard's calls to Supabase.
+  network requests besides Google Fonts, the leaderboard's calls to Supabase, and the GoatCounter visitor-stats script,
+  which `tools/seo.js` adds to the `<!-- seo -->` block.
   Add a `<meta name="claude:search">` description after `<title>`.
 - No real people's likenesses, no brand logos, no real company names as game elements.
