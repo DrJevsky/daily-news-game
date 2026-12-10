@@ -1,7 +1,7 @@
 # Instructions for Claude
 
 This repo gets one new game per day, built by a scheduled Claude Code session.
-The site is served by GitHub Pages from `main` at https://corgidogperson.github.io/daily-news-game/.
+The site is served by GitHub Pages from `main` at https://nyhetsspill.no/.
 **Never push a daily game to `main`.** Each game goes into a pull request; the owner reviews it and merging publishes it.
 The front page (`index.html`) is a newspaper-style portal that renders `games/games.js`. Don't edit `index.html` or
 `README.md` during a daily run.
@@ -34,7 +34,7 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
    - the thumbnail: `![<title>](https://github.com/corgidogperson/daily-news-game/blob/<branch>/games/<slug>/thumb.jpg?raw=true)`
    - the news story with its source link, why it was chosen, the topic and style (and how they differ from recent days)
    - how to play, and what was tested (sizes, console errors, a play-through)
-   - "Merging publishes it at `https://corgidogperson.github.io/daily-news-game/games/<slug>/`."
+   - "Merging publishes it at `https://nyhetsspill.no/games/<slug>/`."
    Don't merge the pull request yourself. If yesterday's pull request is still open, leave it alone: build today's from `main`.
 
 ## Quality bar for every game

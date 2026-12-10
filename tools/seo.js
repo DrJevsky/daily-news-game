@@ -3,7 +3,7 @@
 // (description, canonical, Open Graph, Twitter card) and regenerates sitemap.xml. Safe to run again.
 const fs = require('fs');
 const path = require('path');
-const BASE = 'https://corgidogperson.github.io/daily-news-game/';
+const BASE = 'https://nyhetsspill.no/';
 const root = path.resolve(__dirname, '..');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
