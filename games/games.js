@@ -1,6 +1,18 @@
 // The collection. Newest game FIRST. Each daily run adds one entry at the top.
 window.GAMES = [
   {
+    date: "2026-12-10",
+    slug: "2026-12-10-fiskelasset",
+    title: "Fisk på avveie!",
+    topic: "Lokale kuriositeter",
+    style: "Sortering",
+    dek: "Et vogntog med 25 tonn fisk har veltet i snøen ved E6. Kast laks, torsk og sild i riktig kasse, la støvlene gli forbi og jag vekk de grådige måkene.",
+    story: "Et vogntog med 25 tonn fisk veltet på E6 ved Steinkjer. Ingen ble skadd.",
+    source: { name: "NRK Trøndelag", url: "https://www.nrk.no/nyheter/1.18095407" },
+    controls: "Piltaster, sveip eller trykk på kassene",
+    minutes: 3
+  },
+  {
     date: "2026-12-09",
     slug: "2026-12-09-andoya-oppskyting",
     title: "Klar for oppskyting!",
