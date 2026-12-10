@@ -20,7 +20,7 @@
 <!-- /seo -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,800&display=swap" rel="stylesheet">
 <style>
   :root { --night:#071723; --ink:#eef6f8; --muted:#9ab6c2; --accent:#ff8a2a; --sea:#4fd1c5; --card:rgba(255,255,255,.06); }
   * { box-sizing:border-box; }
@@ -40,7 +40,7 @@
   h1 { margin:2px 0 0; font-size:clamp(1.9rem, 5.4vw, 2.7rem); font-weight:800; letter-spacing:-.02em; line-height:1.05; text-align:center;
        background:linear-gradient(180deg,#fff 35%, var(--sea)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .lede { margin:6px 16px 12px; max-width:520px; text-align:center; color:var(--muted); font-size:.98rem; line-height:1.45; }
-  .stage { position:relative; aspect-ratio:11/16; height:min(calc(100dvh - 200px), calc((100vw - 24px) * 16 / 11), 880px); min-height:360px;
+  .stage { position:relative; aspect-ratio:11/16; height:min(calc(100dvh - 200px - var(--newsH, 0px)), calc((100vw - 24px) * 16 / 11), 880px); min-height:360px;
            border-radius:18px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 24px 60px rgba(0,0,0,.55); background:#071723; }
   canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -66,6 +66,50 @@
   .news b { color:var(--ink); }
   .news a { color:var(--sea); }
   .hidden { display:none !important; }
+
+  /* news: clipping beside the game (desktop) / source pill + clipping below (phone); "I virkeligheten" on game over */
+  .layout { display:flex; gap:28px; align-items:flex-start; justify-content:center; }
+  .col { display:flex; flex-direction:column; align-items:center; }
+  .col .keys { max-width:560px; }
+  .clip { width:270px; margin-top:6px; background:#f3eee2; color:#1d1a14; border-radius:4px; padding:18px 18px 14px; transform:rotate(-1.2deg);
+          box-shadow:0 18px 40px rgba(0,0,0,.5); font-family:"Source Serif 4", Georgia, serif; position:relative; }
+  .clip::before { content:""; position:absolute; top:-10px; left:50%; width:70px; height:20px; margin-left:-35px; background:rgba(255,236,170,.6); transform:rotate(3deg); }
+  .kick { font:700 .68rem/1.3 system-ui, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#b44a00; display:flex; gap:6px; align-items:center; }
+  .clip h3 { margin:8px 0; font-size:1.3rem; line-height:1.18; font-weight:800; }
+  .clip p { margin:0 0 12px; font-size:.92rem; line-height:1.45; color:#3d382d; }
+  .clip .meta { font:600 .78rem system-ui, sans-serif; color:#7a7262; border-top:1px solid #d6cfbd; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .clip a { color:#b44a00; font-weight:800; text-decoration:none; padding:6px 0; }
+  .clip a:hover, .clip a:focus-visible { text-decoration:underline; }
+  .pill { display:none; }
+  @media (max-width:959px) {
+    :root { --newsH:54px; }
+    .layout { flex-direction:column; align-items:center; gap:0; }
+    .clip { transform:none; width:auto; max-width:560px; margin:16px 16px 28px; }
+    .clip::before { display:none; }
+    .pill { display:flex; gap:8px; align-items:center; max-width:calc(100% - 32px); margin:0 16px 10px; padding:7px 14px; min-height:44px; border-radius:999px;
+            background:#f3eee2; color:#1d1a14; font-size:.84rem; font-weight:600; line-height:1.25; text-decoration:none; box-shadow:0 6px 16px rgba(0,0,0,.35); }
+    .pill svg { flex:none; color:#7a7262; }
+    .pill b { color:#b44a00; }
+  }
+  @media (min-width:960px) { .layout { margin-bottom:28px; } }
+  .fact { max-width:330px; margin:12px auto 0; text-align:left; background:rgba(243,238,226,.97); color:#1d1a14; border-radius:12px; padding:10px 14px;
+          font-size:.88rem; line-height:1.4; }
+  .fact b { font-family:"Source Serif 4", Georgia, serif; }
+  .fact .kick { margin-bottom:3px; }
+  .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .ghost { margin-top:18px; font:inherit; font-weight:700; padding:12px 20px; min-height:48px; border-radius:999px; border:2px solid rgba(255,255,255,.4);
+           color:#fff; text-decoration:none; display:inline-flex; align-items:center; }
+  .ghost:hover, .ghost:focus-visible { border-color:#fff; }
+  .stage { container-type:size; }
+  @container (max-height:620px) {
+    #endOv { padding:14px; }
+    #endOv .sub { display:none; }
+    #endOv .stat { margin-top:4px; font-size:2rem; }
+    .fact { font-size:.8rem; padding:8px 12px; margin-top:8px; }
+    .btns { gap:8px; }
+    #endOv .play, .ghost { margin-top:10px; }
+    .ghost { padding:10px 16px; }
+  }
 </style>
 </head>
 <body>
@@ -76,6 +120,9 @@
 <h1>Fisk på avveie!</h1>
 <p class="lede">En lastebil med 25 tonn fisk veltet på E6 i Steinkjer i natt. Ingen ble skadd, men fisken må berges: sorter fangsten før måkene tar den.</p>
 
+<a class="pill" href="https://www.nrk.no/nyheter/1.18095407"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 5.5h8M4 8h8M4 10.5h5" stroke="currentColor" stroke-width="1.6"/></svg><span><b>NRK Trøndelag:</b> Vogntog med 25 tonn fisk veltet på E6 →</span></a>
+<div class="layout">
+<div class="col">
 <div class="stage" id="stage">
   <canvas id="c" aria-label="Sorteringsspill: kast laks, torsk og sild i riktig fiskekasse"></canvas>
   <div class="overlay" id="startOv">
@@ -96,7 +143,8 @@
     <div class="statsub" id="endKg">0 kg sortert</div>
     <div class="record" id="endRecord"></div>
     <p class="sub" id="endTip">Tips: se på formen, ikke bare fargen.</p>
-    <button class="play" id="againBtn">Prøv igjen</button>
+    <div class="fact"><div class="kick">I virkeligheten</div><span id="endFact"></span></div>
+    <div class="btns"><button class="play" id="againBtn">Prøv igjen</button><a class="ghost" href="https://www.nrk.no/nyheter/1.18095407">Les saken hos NRK</a></div>
   </div>
   <button class="mute" id="muteBtn" aria-label="Slå lyd av" aria-pressed="false">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="waves" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
@@ -111,13 +159,18 @@
   <span>Mobil: sveip eller trykk på kassa, trykk på måka</span>
 </div>
 
-<div class="news">
-  <b>Nyheten:</b> Natt til torsdag 10. desember 2026 veltet et vogntog med 25 tonn fisk på E6 ved Ramberg i Steinkjer.
-  Føret var svært vanskelig, men vogntoget kjørte sakte, og ingen ble skadd. Kilde: <a href="https://www.nrk.no/nyheter/1.18095407">NRK Trøndelag</a>.
+</div>
+<aside class="clip" aria-label="Nyheten bak spillet">
+  <div class="kick"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 5.5h8M4 8h8M4 10.5h5" stroke="currentColor" stroke-width="1.6"/></svg> Nyheten bak spillet</div>
+  <h3>Vogntog med 25 tonn fisk veltet på E6</h3>
+  <p>Natt til torsdag veltet et vogntog lastet med fisk ved Ramberg i Steinkjer. Føret var svært vanskelig, men vogntoget kjørte sakte, og ingen ble skadd.</p>
+  <div class="meta"><span>NRK Trøndelag · 10. des.</span><a href="https://www.nrk.no/nyheter/1.18095407">Les saken →</a></div>
+</aside>
 </div>
 
 <script>
 {
+const FACT = 'Det ekte vogntoget veltet på E6 ved Ramberg i Steinkjer natt til torsdag. Det kjørte sakte, og <b>ingen ble skadd</b>.';
 const W = 440, H = 640;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const bg = document.createElement('canvas'), bctx = bg.getContext('2d');
@@ -540,6 +593,7 @@ function endGame(won) {
   setTimeout(() => {
     document.getElementById('endTitle').textContent = won ? 'Lasset er berget!' : 'Fisken er tapt!';
     document.getElementById('endScore').textContent = fmt(s.score) + ' poeng';
+    document.getElementById('endFact').innerHTML = 'Du berget <b>' + (kg / 1000).toLocaleString('nb-NO', { maximumFractionDigits: 1 }) + ' av 25 tonn</b>. ' + FACT;
     document.getElementById('endKg').textContent = fmt(kg) + ' av 25 000 kg sortert';
     document.getElementById('endRecord').textContent = newBest ? 'Ny rekord!' : 'Rekord: ' + fmt(best) + ' poeng';
     document.getElementById('endTip').textContent = won ? 'Godt jobba! Steinkjer takker for innsatsen.'
