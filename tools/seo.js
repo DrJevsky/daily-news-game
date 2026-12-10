@@ -1,6 +1,6 @@
 // Search and sharing tags for every game, plus sitemap.xml: node tools/seo.js
 // Reads games/games.js, writes a marked <!-- seo --> block after each game's <title>/claude:search meta
-// (description, canonical, Open Graph, Twitter card) and regenerates sitemap.xml. Safe to run again.
+// (description, canonical, Open Graph, Twitter card, favicon links) and regenerates sitemap.xml. Safe to run again.
 const fs = require('fs');
 const path = require('path');
 const BASE = 'https://nyhetsspill.no/';
@@ -30,6 +30,9 @@ for (const g of games) {
     `<meta property="og:image" content="${url}thumb.jpg">`,
     `<meta property="og:image:alt" content="${esc(g.title)}: skjermbilde fra spillet">`,
     '<meta name="twitter:card" content="summary_large_image">',
+    '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<!-- /seo -->'
   ].join('\n');
   let html = fs.readFileSync(file, 'utf8');
