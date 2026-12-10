@@ -23,7 +23,7 @@ The front page (`index.html`) is a newspaper-style portal that renders `games/ga
 7. Make the thumbnail: `node tools/thumb.js games/<slug> --click "<start button selector>" --keys <held keys> --wait <ms> --selector "<game area>"`.
    It writes `thumb.jpg`. Look at it: it should show the game mid-play with the main character visible, not a menu.
 8. Add an entry at the **top** of `games/games.js` (same fields as the existing entries: date, slug, title, topic,
-   style, dek, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
+   style, dek, headline, story, source {name, url}, controls, minutes) and append a row to `HISTORY.md`
    (date, story and topic, link to the source article, game, style).
    Then run `node tools/seo.js`: it adds search and sharing tags (meta description from `dek`, canonical, Open Graph
    with `thumb.jpg`) to the new game's `<head>` and regenerates `sitemap.xml`. Don't hand-edit the `<!-- seo -->` block.
@@ -54,8 +54,13 @@ Each game should look like a small indie game made by a good studio, not a progr
   a particle), and keep a round to about 1–5 minutes.
 - **Crisp and responsive.** Scale the canvas by devicePixelRatio. Keep the aspect ratio fixed and fit it to the screen
   on phones and desktops without scrolling during play. Support keyboard and touch (44px targets).
-- **Text.** Norwegian UI, a Google Font (via fonts.googleapis.com) with system fallbacks. A short "Nyheten" box
-  under the game with the story and a source link. A "← Alle spill" link to `../../index.html`.
+- **Text.** Norwegian UI, a Google Font (via fonts.googleapis.com) with system fallbacks. A "← Alle spill" link to `../../index.html`.
+- **The news, clearly.** Copy the news markup and CSS from `games/2026-12-10-fiskelasset/` (`.pill`, `.layout`/`.col`, `.clip`,
+  `.fact`, `.btns`/`.ghost`, Source Serif 4 for headlines, `--newsH` in the stage height) and fill in today's story:
+  - a cream newspaper clipping ("Nyheten bak spillet": headline, 2–3 sentence summary, outlet · date, "Les saken →"; every link to the article opens in a new tab with `target="_blank" rel="noopener"`) beside
+    the game on desktop, and below it on phones, where a one-line source pill also sits above the game;
+  - an "I virkeligheten" box on the game-over screen that ties the player's result to the real story ("Du berget 18 av
+    25 tonn. Det ekte vogntoget …"), with a "Les saken hos <outlet>" button next to the retry button.
 - **Self-contained.** One HTML file plus `thumb.jpg`. No other external assets or network requests besides Google Fonts.
   Add a `<meta name="claude:search">` description after `<title>`.
 - No real people's likenesses, no brand logos, no real company names as game elements.
