@@ -1,6 +1,19 @@
 // The collection. Newest game FIRST. Each daily run adds one entry at the top.
 window.GAMES = [
   {
+    date: "2026-12-11",
+    slug: "2026-12-11-bjellesmuglerne",
+    title: "Bjellesmuglerne",
+    topic: "Sport",
+    style: "Rytme og sniking",
+    dek: "Kubjeller er forbudt på håndball-EM, men du fikk smuglet inn én. Ring i takt med tribunen for å heie Norge fram, og hold deg helt i ro når vakta snur seg.",
+    headline: "Norge med knusende seier etter bjelle-nekt",
+    story: "Norske supportere fikk beskjed om at kubjeller var forbudt før EM-kampen mot Montenegro i Cluj, men noen bjeller ble smuglet inn likevel. Norge vant 36–27.",
+    source: { name: "NRK", url: "https://www.nrk.no/artikkel/raser-etter-kubjelle-nekt-smugler-inn-bjeller-pa-arenaen-1535627" },
+    controls: "Mellomrom eller trykk på skjermen",
+    minutes: 3
+  },
+  {
     date: "2026-12-10",
     slug: "2026-12-10-fiskelasset",
     title: "Fisk på avveie!",
