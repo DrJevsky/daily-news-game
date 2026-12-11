@@ -24,7 +24,7 @@ Each game is reviewed by a person before it's merged. Merging publishes it on Gi
 
 ## About the games
 
-- Each game is a **single HTML file** with no tracking. Only a web font is loaded from Google Fonts.
+- Each game is a **single HTML file**. Besides a web font from Google Fonts and the shared leaderboard, the only outside script is GoatCounter, which counts visits anonymously without cookies.
 - They work on **desktop and mobile**, with keyboard and touch controls.
 - The in-game text is **Norwegian**.
 - High scores stay in your own browser (`localStorage`).
